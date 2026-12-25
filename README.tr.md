@@ -4,8 +4,8 @@
 
 Küçük bir şirket için iç çalışma alanı: ekip sohbeti, ticket panosu, izin
 onayları ve kod tabanı hakkındaki soruları yanıtlayan bir yapay zeka asistanı.
-Web, masaüstü ve mobil istemciler tek bir API'yi kullanır. Staj projesi olarak
-geliştirdim; production için sıkılaştırılmadı (bkz. [Sınırlamalar](#sınırlamalar)).
+Web, masaüstü ve mobil istemciler tek bir API'yi kullanır. Production için
+sıkılaştırılmadı (bkz. [Sınırlamalar](#sınırlamalar)).
 
 | Thread, mention ve tepkilerle sohbet | Ticket panosu |
 |---|---|

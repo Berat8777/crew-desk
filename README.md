@@ -4,8 +4,8 @@
 
 An internal workspace for a small company: team chat, a ticket board, leave
 approvals and an AI assistant that answers questions about the codebase. One
-API serves web, desktop and mobile clients. I built it as an internship project;
-it is not hardened for production (see [Limitations](#limitations)).
+API serves web, desktop and mobile clients. It is not
+hardened for production (see [Limitations](#limitations)).
 
 | Chat with threads, mentions and reactions | Ticket board |
 |---|---|
