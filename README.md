@@ -1,6 +1,6 @@
 # Phishy Hub
 
-A fully-built internal ERP + team chat + AI assistant platform, built and manually verified end-to-end as a single-developer demo project — not hardened for production deployment (dev-only hardcoded credentials throughout, see `docker-compose.yml`/`.env.example`). Express backend with real-time Socket.IO, PostgreSQL persistence, S3-compatible file storage, JWT auth with role-based access control, and an AI-powered code assistant with semantic search.
+A fully-built internal ERP + team chat + AI assistant platform, built and manually verified end-to-end as a single-developer internship project — not hardened for production deployment (dev-only hardcoded credentials throughout, see `docker-compose.yml`/`.env.example`). Express backend with real-time Socket.IO, PostgreSQL persistence, S3-compatible file storage, JWT auth with role-based access control, and an AI-powered code assistant with semantic search.
 
 ## Architecture
 
@@ -26,7 +26,8 @@ The API publishes a versioned REST contract (`/api/v1/*`) + a Socket.IO real-tim
 ### 1. Start backing services
 
 ```bash
-cd c:\Users\berat\Desktop\PhishHub
+git clone https://github.com/Berat8777/Phishy-Hub.git
+cd Phishy-Hub
 docker-compose up -d
 ```
 
@@ -124,7 +125,7 @@ This walks the repository, chunks source files, embeds them, and indexes them in
 
 **Architecture**: Retrieval (semantic + lexical hybrid search) is decoupled from generation. Retrieval works offline (no API key needed); generation provider is swappable (`Claude` / `Gemini` / `stub`). Chat mentions (`@ai` or `<@00000000-0000-4000-8000-00000000a1a1>`) trigger async bot responses with citations.
 
-## Distributed Demo (multi-machine LAN)
+## Multi-machine Setup (LAN)
 
 Run API and database on one machine, clients on others:
 
@@ -157,7 +158,7 @@ EXPO_PUBLIC_SOCKET_URL=http://<api-machine-ip>:3000
 
 ### Critical: MinIO Public Endpoint
 
-Presigned download URLs embed the `MINIO_PUBLIC_ENDPOINT`. If clients can't reach it, file downloads fail. **On demo day, set it to the API machine's LAN IP** (not `localhost`).
+Presigned download URLs embed the `MINIO_PUBLIC_ENDPOINT`. If clients can't reach it, file downloads fail. **Set it to the API machine's LAN IP** (not `localhost`).
 
 ## What's Built
 
