@@ -7,7 +7,7 @@ import type { NotificationDTO } from '../api/types';
 
 /**
  * The renderer-side half of the desktop/ Electron wrapper's IPC bridge
- * (desktop/src/preload.ts exposes the matching `window.phishyHub` object via
+ * (desktop/src/preload.ts exposes the matching `window.crewDesk` object via
  * `contextBridge`). Absent entirely in a plain browser tab — every call
  * below is guarded by `isElectron()` so this file is a no-op there.
  *
@@ -34,7 +34,7 @@ interface ShowNotificationOptions {
   navigate: NotificationNavigateTarget;
 }
 
-interface PhishyHubBridge {
+interface CrewDeskBridge {
   readonly isElectron: true;
   setUnreadCount(count: number): void;
   showNotification(options: ShowNotificationOptions): void;
@@ -44,12 +44,12 @@ interface PhishyHubBridge {
 declare global {
   interface Window {
     /** Present only when running inside the desktop/ Electron shell. */
-    phishyHub?: PhishyHubBridge;
+    crewDesk?: CrewDeskBridge;
   }
 }
 
 export function isElectron(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.phishyHub);
+  return typeof window !== 'undefined' && Boolean(window.crewDesk);
 }
 
 /**
@@ -125,7 +125,7 @@ function bodyForNotification(notification: NotificationDTO): string {
  * router are installed (same call-site convention as `initEventBridge()`).
  */
 export function initElectronIntegration(router: Router): void {
-  const bridge = window.phishyHub;
+  const bridge = window.crewDesk;
   if (!bridge) return;
 
   const channelsStore = useChannelsStore();

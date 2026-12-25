@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhEmptyState, PhIcon, PhInput, PhModal, PhSpinner } from '@phishyhub/design-system';
+import { PhEmptyState, PhIcon, PhInput, PhModal, PhSpinner } from '@crewdesk/design-system';
 import { useSearchStore } from '../../../../stores/search';
 import { useChannelsStore } from '../../../../stores/channels';
 import SearchResultItem from './SearchResultItem.vue';

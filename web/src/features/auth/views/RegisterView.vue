@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhButton, PhInput, useToast } from '@phishyhub/design-system';
+import { PhButton, PhInput, useToast } from '@crewdesk/design-system';
 import AuthLayout from '../../../layouts/AuthLayout.vue';
 import { useAuthStore } from '../../../stores/auth';
 import { isApiError } from '../../../api/errors';
@@ -46,7 +46,7 @@ async function onSubmit(): Promise<void> {
       firstName: firstName.value,
       lastName: lastName.value,
     });
-    toast.push({ title: 'Welcome to Phishy Hub', variant: 'success' });
+    toast.push({ title: 'Welcome to CrewDesk', variant: 'success' });
     await router.push('/chat');
   } catch (err) {
     errorMessage.value = mapError(err);
@@ -75,7 +75,7 @@ async function onSubmit(): Promise<void> {
 
       <label class="register-form__field">
         <span>Email</span>
-        <PhInput v-model="email" type="email" placeholder="you@phishyhub.local" :invalid="!!errorMessage" />
+        <PhInput v-model="email" type="email" placeholder="you@crewdesk.local" :invalid="!!errorMessage" />
       </label>
 
       <label class="register-form__field">

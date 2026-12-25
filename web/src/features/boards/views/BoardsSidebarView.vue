@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhButton, PhIcon } from '@phishyhub/design-system';
+import { PhButton, PhIcon } from '@crewdesk/design-system';
 import BoardFilterBar from '../components/BoardFilterBar.vue';
 import TicketCreateDialog from '../components/TicketCreateDialog.vue';
 

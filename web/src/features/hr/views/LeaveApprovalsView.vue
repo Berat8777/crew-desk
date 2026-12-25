@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhButton, PhEmptyState } from '@phishyhub/design-system';
+import { PhButton, PhEmptyState } from '@crewdesk/design-system';
 import { useAuthStore } from '../../../stores/auth';
 import { useLeaveStore } from '../stores/leave';
 import { canReviewLeave } from '../../../lib/permissions';

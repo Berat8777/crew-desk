@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhIcon } from '@phishyhub/design-system';
-import type { IconName } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
+import type { IconName } from '@crewdesk/design-system';
 import DropZone from '../features/chat/components/composer/DropZone.vue';
 import { useDropZoneStore } from '../stores/dropzone';
 import { useAuthStore } from '../stores/auth';
@@ -63,7 +63,7 @@ function go(routeName: string): void {
 <template>
   <div class="app-shell">
     <nav class="app-shell__rail" aria-label="Primary">
-      <span class="app-shell__mark" aria-hidden="true">P</span>
+      <span class="app-shell__mark" aria-hidden="true">C</span>
       <button
         v-for="item in railItems"
         :key="item.key"

@@ -26,9 +26,9 @@ import { API_BASE_URL } from '../config/env';
  * in the background.
  */
 
-const TOKENS_KEY = 'phishyhub.auth.tokens';
-const USER_KEY = 'phishyhub.auth.user';
-const BIOMETRIC_ENABLED_KEY = 'phishyhub.auth.biometricEnabled';
+const TOKENS_KEY = 'crewdesk.auth.tokens';
+const USER_KEY = 'crewdesk.auth.user';
+const BIOMETRIC_ENABLED_KEY = 'crewdesk.auth.biometricEnabled';
 
 /** Implementer's choice, not mandated by CONTRACT.md: refresh ~60s before the access token actually expires (same buffer as web). */
 const PROACTIVE_REFRESH_BUFFER_MS = 60_000;

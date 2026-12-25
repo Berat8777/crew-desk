@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { PhIcon, PhModal } from '@phishyhub/design-system';
+import { PhIcon, PhModal } from '@crewdesk/design-system';
 import type { AiCitation, AiSearchHit } from '../../../api/types';
 
 /** Shared between "Ask" citations (AiCitation) and "Search" hits (AiSearchHit) — same rendering, AiCitation just has a couple of extra fields this component doesn't need. */

@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
-import { useToast } from '@phishyhub/design-system';
+import { useToast } from '@crewdesk/design-system';
 import App from './App.vue';
 import router from './router';
 import './styles/app.css';
@@ -21,7 +21,7 @@ app.use(router);
 initEventBridge();
 
 // No-op outside the desktop/ Electron shell (guarded internally on
-// `window.phishyHub`, only present when preload.ts's contextBridge ran).
+// `window.crewDesk`, only present when preload.ts's contextBridge ran).
 initElectronIntegration(router);
 
 // A session may already be in localStorage (page reload) — reconnect

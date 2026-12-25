@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { PhButton, PhIcon, PhTextarea, useToast } from '@phishyhub/design-system';
+import { PhButton, PhIcon, PhTextarea, useToast } from '@crewdesk/design-system';
 import UserAvatar from '../../../components/shared/UserAvatar.vue';
 import { useTicketCommentsStore } from '../stores/ticketComments';
 import { useAuthStore } from '../../../stores/auth';

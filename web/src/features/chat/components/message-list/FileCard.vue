@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 import { useFilesStore } from '../../../../stores/files';
 import type { MessageAttachmentDTO } from '../../../../api/types';
 

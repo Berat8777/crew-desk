@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import { PhButton, PhIcon, PhTable, useToast } from '@phishyhub/design-system';
-import type { PhTableColumn } from '@phishyhub/design-system';
+import { PhButton, PhIcon, PhTable, useToast } from '@crewdesk/design-system';
+import type { PhTableColumn } from '@crewdesk/design-system';
 import { useAdminStore } from '../stores/admin';
 import { useAuthStore } from '../../../stores/auth';
 import { useUsersStore } from '../../../stores/users';

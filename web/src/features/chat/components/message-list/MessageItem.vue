@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { PhIcon, PhSpinner, useToast } from '@phishyhub/design-system';
+import { PhIcon, PhSpinner, useToast } from '@crewdesk/design-system';
 import { formatTime } from '../../../../lib/date';
 import { useMessagesStore } from '../../../../stores/messages';
 import { useAiStore } from '../../../../stores/ai';

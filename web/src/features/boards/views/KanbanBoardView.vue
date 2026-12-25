@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhBoard, PhBoardCard, PhBoardColumn, PhSpinner } from '@phishyhub/design-system';
-import type { PhBoardMovePayload } from '@phishyhub/design-system';
+import { PhBoard, PhBoardCard, PhBoardColumn, PhSpinner } from '@crewdesk/design-system';
+import type { PhBoardMovePayload } from '@crewdesk/design-system';
 import { useTicketsStore } from '../stores/tickets';
 import { useAuthStore } from '../../../stores/auth';
 import { canCloseTicket } from '../../../lib/permissions';

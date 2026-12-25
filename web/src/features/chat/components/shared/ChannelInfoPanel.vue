@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { PhBadge, PhButton, PhEmptyState, PhIcon, PhInput, PhModal, PhSpinner, PhTabs, PhTooltip, useToast } from '@phishyhub/design-system';
-import type { TabItem } from '@phishyhub/design-system';
+import { PhBadge, PhButton, PhEmptyState, PhIcon, PhInput, PhModal, PhSpinner, PhTabs, PhTooltip, useToast } from '@crewdesk/design-system';
+import type { TabItem } from '@crewdesk/design-system';
 import * as usersApi from '../../../../api/endpoints/users';
 import * as channelsApi from '../../../../api/endpoints/channels';
 import { useChannelsStore } from '../../../../stores/channels';

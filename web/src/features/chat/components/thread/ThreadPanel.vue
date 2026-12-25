@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 import { useMessagesStore } from '../../../../stores/messages';
 import { useAuthStore } from '../../../../stores/auth';
 import MessageList from '../message-list/MessageList.vue';

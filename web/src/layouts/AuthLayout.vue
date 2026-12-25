@@ -11,8 +11,8 @@
 
     <div class="auth-layout__content">
       <div class="auth-layout__brand">
-        <span class="auth-layout__mark">P</span>
-        <h1>Phishy&nbsp;Hub</h1>
+        <span class="auth-layout__mark">C</span>
+        <h1>CrewDesk</h1>
         <p class="auth-layout__tagline">Where your team actually gets things done.</p>
       </div>
       <div class="auth-layout__card">

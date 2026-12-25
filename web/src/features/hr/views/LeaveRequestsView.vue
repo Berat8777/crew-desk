@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { PhButton, PhEmptyState, PhIcon, useToast } from '@phishyhub/design-system';
+import { PhButton, PhEmptyState, PhIcon, useToast } from '@crewdesk/design-system';
 import { useLeaveStore } from '../stores/leave';
 import LeaveRequestRow from '../components/LeaveRequestRow.vue';
 import LeaveRequestForm from '../components/LeaveRequestForm.vue';

@@ -1,6 +1,6 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { useToast } from '@phishyhub/design-system';
+import { useToast } from '@crewdesk/design-system';
 import * as ticketsApi from '../../../api/endpoints/tickets';
 import { isApiError } from '../../../api/errors';
 import type { TicketDTO, TicketPriority, TicketStatus } from '../../../api/types';

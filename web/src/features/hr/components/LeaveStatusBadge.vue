@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { BadgeVariant } from '@phishyhub/design-system';
+import type { BadgeVariant } from '@crewdesk/design-system';
 import type { LeaveRequestStatus } from '../../../api/types';
 
 /** Single source of truth for leave-request status display strings/colors — reused by LeaveRequestRow, LeaveApprovalsView, CalendarLeavePill. */
@@ -14,7 +14,7 @@ export const LEAVE_STATUS_META: Record<LeaveRequestStatus, { label: string; vari
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhBadge } from '@phishyhub/design-system';
+import { PhBadge } from '@crewdesk/design-system';
 
 const props = defineProps<{ status: LeaveRequestStatus }>();
 const meta = computed(() => LEAVE_STATUS_META[props.status]);

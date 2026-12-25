@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { PhBadge, PhButton, PhIcon, PhInput, PhSelect, PhTable, useToast } from '@phishyhub/design-system';
-import type { PhTableColumn, PhTableSortPayload, SelectOption } from '@phishyhub/design-system';
+import { PhBadge, PhButton, PhIcon, PhInput, PhSelect, PhTable, useToast } from '@crewdesk/design-system';
+import type { PhTableColumn, PhTableSortPayload, SelectOption } from '@crewdesk/design-system';
 import { useAdminStore } from '../stores/admin';
 import { useAuthStore } from '../../../stores/auth';
 import { canDeleteUsers, canManageUsers } from '../../../lib/permissions';

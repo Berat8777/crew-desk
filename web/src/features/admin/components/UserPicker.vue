@@ -11,7 +11,7 @@
  * wants to show for disambiguation.
  */
 import { ref, watch } from 'vue';
-import { PhIcon, PhInput, PhPopover } from '@phishyhub/design-system';
+import { PhIcon, PhInput, PhPopover } from '@crewdesk/design-system';
 import UserAvatar from '../../../components/shared/UserAvatar.vue';
 import * as usersApi from '../../../api/endpoints/users';
 import type { UserDTO } from '../../../api/types';

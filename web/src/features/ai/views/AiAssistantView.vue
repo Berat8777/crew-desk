@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { PhBadge, PhButton, PhEmptyState, PhIcon, PhInput, PhScrollArea, PhSpinner, PhTabs, PhTextarea, useToast } from '@phishyhub/design-system';
-import type { TabItem } from '@phishyhub/design-system';
+import { PhBadge, PhButton, PhEmptyState, PhIcon, PhInput, PhScrollArea, PhSpinner, PhTabs, PhTextarea, useToast } from '@crewdesk/design-system';
+import type { TabItem } from '@crewdesk/design-system';
 import { useAiStore } from '../../../stores/ai';
 import { isApiError } from '../../../api/errors';
 import AiCitationList from '../components/AiCitationList.vue';

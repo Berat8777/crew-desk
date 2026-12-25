@@ -1,6 +1,6 @@
-# @phishyhub/design-system
+# @crewdesk/design-system
 
-Standalone, presentational Vue 3 component and design-token library for Phishy Hub. Consumed by the chat SPA (`web/`) and, later, the Electron wrapper and ERP dashboards.
+Standalone, presentational Vue 3 component and design-token library for CrewDesk. Consumed by the chat SPA (`web/`) and, later, the Electron wrapper and ERP dashboards.
 
 **This package is presentational-only.** Components import zero of: `pinia`, `vue-router`, any API/HTTP client, or any socket client. No app state, no navigation, no network — everything a component needs comes in via props/slots/emits. That's what lets unrelated apps reuse the same components without dragging chat-specific concerns along. Don't add a dependency here that breaks that rule.
 
@@ -10,14 +10,14 @@ Import the stylesheet once, at the app's entry point:
 
 ```ts
 // web/src/main.ts
-import '@phishyhub/design-system/styles.css';
+import '@crewdesk/design-system/styles.css';
 ```
 
 Import components per-file, as needed:
 
 ```vue
 <script setup lang="ts">
-import { PhButton, PhModal, useToast } from '@phishyhub/design-system';
+import { PhButton, PhModal, useToast } from '@crewdesk/design-system';
 </script>
 ```
 
@@ -38,7 +38,7 @@ Spacing, radius, and shadow tokens (`--ph-space-*`, `--ph-radius-*`, `--ph-shado
 
 ## Theming
 
-`useTheme()` reads/writes `document.documentElement.dataset.theme` (`'light' | 'dark'`) and persists the explicit choice to `localStorage` under `phishyhub.theme`. With no explicit choice, `semantic.css` falls back to the OS `prefers-color-scheme`.
+`useTheme()` reads/writes `document.documentElement.dataset.theme` (`'light' | 'dark'`) and persists the explicit choice to `localStorage` under `crewdesk.theme`. With no explicit choice, `semantic.css` falls back to the OS `prefers-color-scheme`.
 
 ## Structure
 
@@ -119,7 +119,7 @@ Horizontal progress bar. Props: `value: number`, `max?: number` (default `100`),
 ## Type-checking
 
 ```
-npm run typecheck -w @phishyhub/design-system
+npm run typecheck -w @crewdesk/design-system
 ```
 
 Runs `vue-tsc --noEmit`. There's no build step or bundler here yet — consumers import `.ts`/`.vue` source directly — so this is the correctness bar until `web/` exists to smoke-test against.

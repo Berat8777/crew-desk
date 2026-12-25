@@ -1,4 +1,4 @@
-# Phishy Hub API — CONTRACT.md
+# CrewDesk API — CONTRACT.md
 
 > Bu dosya Modül 1'in (Çekirdek API & Gerçek Zamanlı Altyapı) **kodla senkron tek
 > doğruluk kaynağıdır**. Diğer 6 modül (Web, Electron, Mobil, vs.) entegrasyon
@@ -732,12 +732,12 @@ Tüm demo kullanıcılar şifre: **`Password123!`**
 
 | email | rol | departman |
 |---|---|---|
-| admin@phishyhub.local | admin | Engineering |
-| hr@phishyhub.local | hr | Human Resources |
-| dev1@phishyhub.local | developer | Engineering |
-| dev2@phishyhub.local | developer | Engineering |
-| sales1@phishyhub.local | sales | Sales |
-| employee1@phishyhub.local | employee | Support |
+| admin@crewdesk.local | admin | Engineering |
+| hr@crewdesk.local | hr | Human Resources |
+| dev1@crewdesk.local | developer | Engineering |
+| dev2@crewdesk.local | developer | Engineering |
+| sales1@crewdesk.local | sales | Sales |
+| employee1@crewdesk.local | employee | Support |
 
 Seed kanalları: `#general` (public, herkes üye), `#engineering` (private,
 admin+dev1+dev2 üye). `#general`'da bir karşılama mesajı var.
@@ -902,7 +902,7 @@ değerleri asla geri alınamıyor), `20260101001700` (`departments.manager_id`),
       `{status:...}` review body'leri yeni `{decision:...}` sözleşmesine
       güncellendi (kasıtlı breaking change, plan'da onaylı).
 - [x] Migration'lar gerçek Postgres'e karşı (`docker-compose` ile ayaktaki
-      `phishy_hub` dev DB) `npx sequelize-cli db:migrate` ile hatasız çalıştı.
+      `crew_desk` dev DB) `npx sequelize-cli db:migrate` ile hatasız çalıştı.
 - [x] Seeder gerçek Postgres'e karşı `db:seed:undo:all` + `db:seed:all` ile
       sıfırdan yeniden çalıştırıldı, hatasız tamamlandı (bkz §8 seed verisi
       özeti).

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { PhEmptyState, PhIcon, PhTooltip } from '@phishyhub/design-system';
+import { PhEmptyState, PhIcon, PhTooltip } from '@crewdesk/design-system';
 import { useChannelsStore } from '../../../stores/channels';
 import { useSearchStore } from '../../../stores/search';
 import { useChannelLabel } from '../composables/useChannelLabel';

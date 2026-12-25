@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { BadgeVariant } from '@phishyhub/design-system';
+import type { BadgeVariant } from '@crewdesk/design-system';
 import type { TicketPriority } from '../../../api/types';
 
 /** Single source of truth for priority display strings/colors — reused by TicketCard, TicketCreateDialog, and BoardFilterBar's filter options. */
@@ -15,7 +15,7 @@ export const TICKET_PRIORITY_OPTIONS: TicketPriority[] = ['low', 'medium', 'high
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhBadge } from '@phishyhub/design-system';
+import { PhBadge } from '@crewdesk/design-system';
 
 const props = defineProps<{ priority: TicketPriority }>();
 const meta = computed(() => TICKET_PRIORITY_META[props.priority]);

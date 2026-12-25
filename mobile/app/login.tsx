@@ -64,7 +64,7 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.container}>
-        <Text style={styles.brand}>Phishy Hub</Text>
+        <Text style={styles.brand}>CrewDesk</Text>
         <Text style={styles.subtitle}>Sign in to continue</Text>
 
         <View style={styles.field}>
@@ -73,7 +73,7 @@ export default function LoginScreen() {
             style={styles.input}
             value={email}
             onChangeText={setEmail}
-            placeholder="you@phishyhub.local"
+            placeholder="you@crewdesk.local"
             placeholderTextColor={colors.textSubtle}
             autoCapitalize="none"
             autoCorrect={false}

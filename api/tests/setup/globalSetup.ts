@@ -9,14 +9,14 @@ import { execSync } from 'child_process';
  * parent's env into a Worker at construction time).
  *
  * Responsibility: give the suite a clean, fully-migrated, demo-seeded
- * database of its own (`phishy_hub_test` by default), completely separate
- * from the `phishy_hub` dev/demo database declared in `.env`. Dropping +
+ * database of its own (`crew_desk_test` by default), completely separate
+ * from the `crew_desk` dev/demo database declared in `.env`. Dropping +
  * recreating it on every run means individual tests don't need their own
  * teardown logic to keep the suite repeatable — only intra-run isolation
  * (unique emails etc., see tests/helpers/factories.ts) matters.
  */
 
-const TEST_DB_NAME = process.env.TEST_DB_NAME || 'phishy_hub_test';
+const TEST_DB_NAME = process.env.TEST_DB_NAME || 'crew_desk_test';
 
 export default async function globalSetup(): Promise<void> {
   const host = requireEnv('DB_HOST');

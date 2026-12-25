@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { PhButton, PhDropdown, PhIcon, PhScrollArea, PhSpinner } from '@phishyhub/design-system';
+import { PhButton, PhDropdown, PhIcon, PhScrollArea, PhSpinner } from '@crewdesk/design-system';
 import { useChannelsStore } from '../../../../stores/channels';
 import { useAuthStore } from '../../../../stores/auth';
 import { useUiStore } from '../../../../stores/ui';
@@ -46,7 +46,7 @@ async function onLogout(): Promise<void> {
 <template>
   <div class="channel-sidebar">
     <div class="channel-sidebar__header">
-      <h2 class="channel-sidebar__title">Phishy Hub</h2>
+      <h2 class="channel-sidebar__title">CrewDesk</h2>
       <div class="channel-sidebar__header-actions">
         <button type="button" class="channel-sidebar__icon-btn" aria-label="Search messages" @click="searchOpen = true">
           <PhIcon name="Search" size="sm" />

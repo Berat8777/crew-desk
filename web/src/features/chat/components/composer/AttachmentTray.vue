@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhIcon, PhSpinner } from '@phishyhub/design-system';
+import { PhIcon, PhSpinner } from '@crewdesk/design-system';
 
 export interface PendingAttachment {
   id: string;

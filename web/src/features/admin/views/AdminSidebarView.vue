@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 
 const route = useRoute();
 

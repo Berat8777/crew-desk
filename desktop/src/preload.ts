@@ -8,14 +8,14 @@ import type { NavigateTarget, ShowNotificationOptions } from './notifications';
  * intentionally tiny — three calls, matching exactly what
  * web/src/lib/electronBridge.ts needs and nothing else.
  */
-export interface PhishyHubBridge {
+export interface CrewDeskBridge {
   readonly isElectron: true;
   setUnreadCount(count: number): void;
   showNotification(options: ShowNotificationOptions): void;
   onNavigate(callback: (target: NavigateTarget) => void): () => void;
 }
 
-const bridge: PhishyHubBridge = {
+const bridge: CrewDeskBridge = {
   isElectron: true,
 
   setUnreadCount(count) {
@@ -35,4 +35,4 @@ const bridge: PhishyHubBridge = {
   },
 };
 
-contextBridge.exposeInMainWorld('phishyHub', bridge);
+contextBridge.exposeInMainWorld('crewDesk', bridge);

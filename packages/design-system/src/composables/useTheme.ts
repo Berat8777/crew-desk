@@ -2,7 +2,7 @@ import { ref, type Ref } from 'vue';
 
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'phishyhub.theme';
+const STORAGE_KEY = 'crewdesk.theme';
 
 function readStoredTheme(): Theme | null {
   if (typeof window === 'undefined') return null;

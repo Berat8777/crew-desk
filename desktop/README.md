@@ -1,4 +1,4 @@
-# Phishy Hub Desktop
+# CrewDesk Desktop
 
 Electron shell around the existing `web/` SPA. Adds: a tray icon (close/
 minimize hide to tray instead of quitting), native OS notifications with
@@ -8,7 +8,7 @@ maximized-state persistence across restarts.
 
 This package makes **zero** changes to how `web/` behaves as a browser app —
 it only loads `web/`'s build output (or dev server) inside a `BrowserWindow`
-and talks to it over a small `contextBridge` API (`window.phishyHub`, see
+and talks to it over a small `contextBridge` API (`window.crewDesk`, see
 `src/preload.ts`). The one addition on the `web/` side is
 `web/src/lib/electronBridge.ts`, a no-op outside Electron, wired in from
 `web/src/main.ts`.
@@ -86,7 +86,7 @@ in a browser tab.
 - `src/main.ts` — app lifecycle, window creation + state persistence, the
   `app://` protocol handler, tray, IPC handlers, auto-launch toggle.
 - `src/preload.ts` — the only bridge into the main process
-  (`contextBridge.exposeInMainWorld('phishyHub', ...)`). `nodeIntegration`
+  (`contextBridge.exposeInMainWorld('crewDesk', ...)`). `nodeIntegration`
   is off and `contextIsolation`/`sandbox` are on for the renderer — this is
   a real security boundary even though this is an internal tool.
 - `src/notifications.ts` — native `Notification` wiring; click handling

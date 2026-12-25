@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { PhButton, PhDateInput, PhModal, PhSelect, PhTextarea, useToast } from '@phishyhub/design-system';
-import type { SelectOption } from '@phishyhub/design-system';
+import { PhButton, PhDateInput, PhModal, PhSelect, PhTextarea, useToast } from '@crewdesk/design-system';
+import type { SelectOption } from '@crewdesk/design-system';
 import { useLeaveStore } from '../stores/leave';
 import { LEAVE_TYPE_META, LEAVE_TYPE_OPTIONS } from '../lib/leaveMeta';
 import { countBusinessDays } from '../../../lib/date';

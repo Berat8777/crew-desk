@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { PhButton, PhInput, useToast } from '@phishyhub/design-system';
+import { PhButton, PhInput, useToast } from '@crewdesk/design-system';
 import AuthLayout from '../../../layouts/AuthLayout.vue';
 import { useAuthStore } from '../../../stores/auth';
 import { isApiError } from '../../../api/errors';
@@ -60,7 +60,7 @@ async function onSubmit(): Promise<void> {
 
       <label class="login-form__field">
         <span>Email</span>
-        <PhInput v-model="email" type="email" placeholder="you@phishyhub.local" :invalid="!!errorMessage" />
+        <PhInput v-model="email" type="email" placeholder="you@crewdesk.local" :invalid="!!errorMessage" />
       </label>
 
       <label class="login-form__field">

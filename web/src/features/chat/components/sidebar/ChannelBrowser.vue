@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { PhButton, PhEmptyState, PhIcon, PhModal, PhSpinner, useToast } from '@phishyhub/design-system';
+import { PhButton, PhEmptyState, PhIcon, PhModal, PhSpinner, useToast } from '@crewdesk/design-system';
 import * as channelsApi from '../../../../api/endpoints/channels';
 import { useChannelsStore } from '../../../../stores/channels';
 import { isApiError } from '../../../../api/errors';

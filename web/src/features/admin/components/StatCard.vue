@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhCard, PhSkeleton } from '@phishyhub/design-system';
+import { PhCard, PhSkeleton } from '@crewdesk/design-system';
 
 defineProps<{ label: string; value?: number; loading?: boolean }>();
 </script>

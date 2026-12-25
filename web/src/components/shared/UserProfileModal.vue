@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { PhBadge, PhButton, PhModal, PhSpinner } from '@phishyhub/design-system';
+import { PhBadge, PhButton, PhModal, PhSpinner } from '@crewdesk/design-system';
 import { useUserProfileStore } from '../../stores/userProfile';
 import { useUsersStore } from '../../stores/users';
 import { useDepartmentsStore } from '../../stores/departments';

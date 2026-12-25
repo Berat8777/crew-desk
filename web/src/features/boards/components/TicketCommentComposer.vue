@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { PhButton, PhTextarea, useToast } from '@phishyhub/design-system';
+import { PhButton, PhTextarea, useToast } from '@crewdesk/design-system';
 import { useTicketCommentsStore } from '../stores/ticketComments';
 import { isApiError } from '../../../api/errors';
 

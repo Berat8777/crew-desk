@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { PhIcon, PhInput, PhPopover } from '@phishyhub/design-system';
+import { PhIcon, PhInput, PhPopover } from '@crewdesk/design-system';
 import UserAvatar from '../../../components/shared/UserAvatar.vue';
 import * as usersApi from '../../../api/endpoints/users';
 import type { TicketPersonDTO, UserDTO } from '../../../api/types';

@@ -7,7 +7,7 @@
  * rows actually match.
  */
 import { computed, onMounted, ref } from 'vue';
-import { PhBadge, PhButton, PhCard, PhProgressBar, useToast } from '@phishyhub/design-system';
+import { PhBadge, PhButton, PhCard, PhProgressBar, useToast } from '@crewdesk/design-system';
 import * as usersApi from '../../../api/endpoints/users';
 import * as departmentsApi from '../../../api/endpoints/departments';
 import StatCard from '../components/StatCard.vue';

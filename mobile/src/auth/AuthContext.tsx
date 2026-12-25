@@ -110,7 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const unlock = useCallback(async () => {
-    const ok = await promptBiometricUnlock('Unlock Phishy Hub');
+    const ok = await promptBiometricUnlock('Unlock CrewDesk');
     if (!ok) return false;
     // The session was already sitting in tokenManager's memory cache since
     // bootstrap() (that's what made status === 'locked' possible) — unlock

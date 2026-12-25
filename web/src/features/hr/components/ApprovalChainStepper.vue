@@ -23,7 +23,7 @@
  * `stage` field alongside `reviewedById`).
  */
 import { computed } from 'vue';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 import { formatDateOnly } from '../../../lib/date';
 import type { LeaveRequestDTO } from '../../../api/types';
 

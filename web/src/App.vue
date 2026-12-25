@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhToastHost } from '@phishyhub/design-system';
+import { PhToastHost } from '@crewdesk/design-system';
 import UserProfileModal from './components/shared/UserProfileModal.vue';
 </script>
 

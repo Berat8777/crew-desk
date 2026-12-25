@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { PhButton, PhIcon, PhTooltip, useToast } from '@phishyhub/design-system';
+import { PhButton, PhIcon, PhTooltip, useToast } from '@crewdesk/design-system';
 import ComposerInput from './ComposerInput.vue';
 import AttachmentTray from './AttachmentTray.vue';
 import TypingIndicator from './TypingIndicator.vue';

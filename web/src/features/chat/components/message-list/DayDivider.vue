@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhDivider } from '@phishyhub/design-system';
+import { PhDivider } from '@crewdesk/design-system';
 import { formatDayLabel } from '../../../../lib/date';
 
 const props = defineProps<{ date: string }>();

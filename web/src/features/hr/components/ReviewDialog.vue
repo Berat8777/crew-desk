@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { PhButton, PhModal, PhTextarea, useToast } from '@phishyhub/design-system';
+import { PhButton, PhModal, PhTextarea, useToast } from '@crewdesk/design-system';
 import { useLeaveStore } from '../stores/leave';
 import { isApiError } from '../../../api/errors';
 import type { LeaveRequestDTO, LeaveRequestReviewDecision } from '../../../api/types';

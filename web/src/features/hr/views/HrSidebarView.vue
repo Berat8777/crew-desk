@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 import { useAuthStore } from '../../../stores/auth';
 
 const route = useRoute();

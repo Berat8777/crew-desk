@@ -1,8 +1,8 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
-import { useTheme } from '@phishyhub/design-system';
+import { useTheme } from '@crewdesk/design-system';
 
-const SIDEBAR_STORAGE_KEY = 'phishyhub.ui.sidebarCollapsed';
+const SIDEBAR_STORAGE_KEY = 'crewdesk.ui.sidebarCollapsed';
 
 function readSidebarCollapsed(): boolean {
   if (typeof window === 'undefined') return false;

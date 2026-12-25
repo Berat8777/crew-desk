@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { PhIcon, PhModal, PhSpinner, PhTooltip, useToast } from '@phishyhub/design-system';
+import { PhIcon, PhModal, PhSpinner, PhTooltip, useToast } from '@crewdesk/design-system';
 import { useFilesStore } from '../../../../stores/files';
 import { isApiError } from '../../../../api/errors';
 import type { MessageAttachmentDTO } from '../../../../api/types';

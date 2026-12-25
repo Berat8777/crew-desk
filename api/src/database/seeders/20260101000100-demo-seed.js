@@ -14,7 +14,7 @@ module.exports = {
 
     const orgId = randomUUID();
     await queryInterface.bulkInsert('organizations', [
-      { id: orgId, name: 'Phishy Hub', slug: 'phishy-hub', created_at: now, updated_at: now },
+      { id: orgId, name: 'CrewDesk', slug: 'crew-desk', created_at: now, updated_at: now },
     ]);
 
     // User ids are pre-generated here (not left to DB defaults) so a
@@ -59,7 +59,7 @@ module.exports = {
     const users = [
       {
         id: userIds.admin,
-        email: 'admin@phishyhub.local',
+        email: 'admin@crewdesk.local',
         first_name: 'Ada',
         last_name: 'Admin',
         role: 'admin',
@@ -67,7 +67,7 @@ module.exports = {
       },
       {
         id: userIds.hr,
-        email: 'hr@phishyhub.local',
+        email: 'hr@crewdesk.local',
         first_name: 'Hana',
         last_name: 'Reyes',
         role: 'hr',
@@ -75,7 +75,7 @@ module.exports = {
       },
       {
         id: userIds.dev1,
-        email: 'dev1@phishyhub.local',
+        email: 'dev1@crewdesk.local',
         first_name: 'Devon',
         last_name: 'Osei',
         role: 'developer',
@@ -83,7 +83,7 @@ module.exports = {
       },
       {
         id: userIds.dev2,
-        email: 'dev2@phishyhub.local',
+        email: 'dev2@crewdesk.local',
         first_name: 'Dana',
         last_name: 'Ivanov',
         role: 'developer',
@@ -91,7 +91,7 @@ module.exports = {
       },
       {
         id: userIds.sales1,
-        email: 'sales1@phishyhub.local',
+        email: 'sales1@crewdesk.local',
         first_name: 'Sam',
         last_name: 'Salazar',
         role: 'sales',
@@ -99,7 +99,7 @@ module.exports = {
       },
       {
         id: userIds.employee1,
-        email: 'employee1@phishyhub.local',
+        email: 'employee1@crewdesk.local',
         first_name: 'Eli',
         last_name: 'Support',
         role: 'employee',
@@ -186,7 +186,7 @@ module.exports = {
         id: randomUUID(),
         channel_id: generalChannelId,
         sender_id: admin.id,
-        body: 'Welcome to Phishy Hub! This is the #general channel.',
+        body: 'Welcome to CrewDesk! This is the #general channel.',
         type: 'text',
         created_at: now,
         updated_at: now,

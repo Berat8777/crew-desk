@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 import UserAvatar from '../../../components/shared/UserAvatar.vue';
 import PriorityBadge from './PriorityBadge.vue';
 import { formatRelative } from '../../../lib/date';

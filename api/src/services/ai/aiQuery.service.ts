@@ -35,7 +35,7 @@ export type AiEmitEvent =
 export type AiEmitFn = (event: AiEmitEvent) => void;
 
 const SYSTEM_PROMPT =
-  'You are the Phishy Hub internal AI code assistant. Answer using ONLY the provided code context blocks. ' +
+  'You are the CrewDesk internal AI code assistant. Answer using ONLY the provided code context blocks. ' +
   'Cite files as path:startLine-endLine when referencing them. If the context does not contain the answer, ' +
   'say so plainly instead of guessing. Answer in the same language the question was asked in.';
 

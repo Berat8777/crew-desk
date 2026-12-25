@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { PhButton, PhInput, PhModal, useToast } from '@phishyhub/design-system';
+import { PhButton, PhInput, PhModal, useToast } from '@crewdesk/design-system';
 import { useAdminStore } from '../stores/admin';
 import { useUsersStore } from '../../../stores/users';
 import UserPicker from './UserPicker.vue';

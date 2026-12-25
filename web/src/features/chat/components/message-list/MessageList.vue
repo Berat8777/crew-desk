@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
-import { PhEmptyState, PhIcon, PhSpinner } from '@phishyhub/design-system';
+import { PhEmptyState, PhIcon, PhSpinner } from '@crewdesk/design-system';
 import { useAuthStore } from '../../../../stores/auth';
 import { useChannelsStore } from '../../../../stores/channels';
 import { useMessagesStore } from '../../../../stores/messages';

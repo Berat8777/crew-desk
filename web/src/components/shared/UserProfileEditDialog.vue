@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { PhButton, PhInput, PhModal, useToast } from '@phishyhub/design-system';
+import { PhButton, PhInput, PhModal, useToast } from '@crewdesk/design-system';
 import { useAuthStore } from '../../stores/auth';
 import { useUsersStore } from '../../stores/users';
 import { isApiError } from '../../api/errors';

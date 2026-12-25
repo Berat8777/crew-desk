@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue';
-import { PhButton, PhInput, PhModal, PhSelect, PhTextarea, useToast } from '@phishyhub/design-system';
-import type { SelectOption } from '@phishyhub/design-system';
+import { PhButton, PhInput, PhModal, PhSelect, PhTextarea, useToast } from '@crewdesk/design-system';
+import type { SelectOption } from '@crewdesk/design-system';
 import * as departmentsApi from '../../../api/endpoints/departments';
 import { useTicketsStore } from '../stores/tickets';
 import { isApiError } from '../../../api/errors';

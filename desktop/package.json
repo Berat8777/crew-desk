@@ -1,8 +1,8 @@
 {
-  "name": "phishy-hub-desktop",
+  "name": "crew-desk-desktop",
   "private": true,
   "version": "0.1.0",
-  "description": "Electron desktop shell for Phishy Hub (wraps the existing web/ SPA).",
+  "description": "Electron desktop shell for CrewDesk (wraps the existing web/ SPA).",
   "main": "dist/main.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
@@ -21,8 +21,8 @@
     "typescript": "~6.0.2"
   },
   "build": {
-    "appId": "com.phishyhub.desktop",
-    "productName": "Phishy Hub",
+    "appId": "com.crewdesk.desktop",
+    "productName": "CrewDesk",
     "directories": {
       "output": "release"
     },

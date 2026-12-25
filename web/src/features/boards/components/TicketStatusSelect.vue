@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhSelect } from '@phishyhub/design-system';
-import type { SelectOption } from '@phishyhub/design-system';
+import { PhSelect } from '@crewdesk/design-system';
+import type { SelectOption } from '@crewdesk/design-system';
 import { TICKET_STATUS_META, TICKET_STATUS_ORDER } from './BoardColumnHeader.vue';
 import type { TicketStatus } from '../../../api/types';
 

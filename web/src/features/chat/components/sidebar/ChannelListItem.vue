@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhAvatar, PhBadge, PhIcon } from '@phishyhub/design-system';
+import { PhAvatar, PhBadge, PhIcon } from '@crewdesk/design-system';
 import { useAuthStore } from '../../../../stores/auth';
 import { useMessagesStore } from '../../../../stores/messages';
 import { mentionToken } from '../../../../lib/mentions';

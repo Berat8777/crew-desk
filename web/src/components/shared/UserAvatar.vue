@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { PhAvatar } from '@phishyhub/design-system';
-import type { AvatarSize } from '@phishyhub/design-system';
+import { PhAvatar } from '@crewdesk/design-system';
+import type { AvatarSize } from '@crewdesk/design-system';
 import { useUsersStore } from '../../stores/users';
 import { useFilesStore } from '../../stores/files';
 import PresenceDot from './PresenceDot.vue';

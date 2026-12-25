@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { PhButton, PhPopover } from '@phishyhub/design-system';
+import { PhButton, PhPopover } from '@crewdesk/design-system';
 import { useUsersStore } from '../../../../stores/users';
 import { usePresenceStore } from '../../../../stores/presence';
 import { useUserProfile } from '../../../../composables/useUserProfile';

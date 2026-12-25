@@ -1,4 +1,4 @@
-import type { BadgeVariant } from '@phishyhub/design-system';
+import type { BadgeVariant } from '@crewdesk/design-system';
 import type { LeaveRequestType } from '../../../api/types';
 
 /**

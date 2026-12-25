@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { PhIcon, PhPopover, PhTooltip } from '@phishyhub/design-system';
+import { PhIcon, PhPopover, PhTooltip } from '@crewdesk/design-system';
 import EmojiPicker from './EmojiPicker.vue';
 
 defineProps<{

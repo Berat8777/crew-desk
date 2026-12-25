@@ -1,4 +1,4 @@
-import { useToast } from '@phishyhub/design-system';
+import { useToast } from '@crewdesk/design-system';
 import { getSocket } from './connection';
 import { useChannelsStore } from '../stores/channels';
 import { useMessagesStore } from '../stores/messages';

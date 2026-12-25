@@ -1,24 +1,24 @@
 {
   "expo": {
-    "name": "Phishy Hub",
-    "slug": "phishy-hub-mobile",
+    "name": "CrewDesk",
+    "slug": "crew-desk-mobile",
     "version": "1.0.0",
-    "scheme": "phishyhub",
+    "scheme": "crewdesk",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.phishyhub.mobile",
+      "bundleIdentifier": "com.crewdesk.mobile",
       "infoPlist": {
-        "NSCameraUsageDescription": "Phishy Hub uses the camera so you can capture a photo to send as a chat attachment.",
-        "NSPhotoLibraryUsageDescription": "Phishy Hub uses your photo library so you can attach images to chat messages.",
-        "NSFaceIDUsageDescription": "Phishy Hub uses Face ID to unlock your account quickly without retyping your password."
+        "NSCameraUsageDescription": "CrewDesk uses the camera so you can capture a photo to send as a chat attachment.",
+        "NSPhotoLibraryUsageDescription": "CrewDesk uses your photo library so you can attach images to chat messages.",
+        "NSFaceIDUsageDescription": "CrewDesk uses Face ID to unlock your account quickly without retyping your password."
       }
     },
     "android": {
-      "package": "com.phishyhub.mobile",
+      "package": "com.crewdesk.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -46,14 +46,14 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Phishy Hub uses your photo library so you can attach images to chat messages.",
-          "cameraPermission": "Phishy Hub uses the camera so you can capture a photo to send as a chat attachment."
+          "photosPermission": "CrewDesk uses your photo library so you can attach images to chat messages.",
+          "cameraPermission": "CrewDesk uses the camera so you can capture a photo to send as a chat attachment."
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Phishy Hub uses Face ID to unlock your account quickly without retyping your password."
+          "faceIDPermission": "CrewDesk uses Face ID to unlock your account quickly without retyping your password."
         }
       ],
       [

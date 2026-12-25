@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { PhIcon, PhSpinner, useToast } from '@phishyhub/design-system';
+import { PhIcon, PhSpinner, useToast } from '@crewdesk/design-system';
 import { useTicketsStore } from '../stores/tickets';
 import { useTicketCommentsStore } from '../stores/ticketComments';
 import { useAuthStore } from '../../../stores/auth';

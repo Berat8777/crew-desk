@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
-import { PhIcon, PhInput, PhSelect } from '@phishyhub/design-system';
-import type { SelectOption } from '@phishyhub/design-system';
+import { PhIcon, PhInput, PhSelect } from '@crewdesk/design-system';
+import type { SelectOption } from '@crewdesk/design-system';
 import * as departmentsApi from '../../../api/endpoints/departments';
 import * as usersApi from '../../../api/endpoints/users';
 import { useTicketsStore } from '../stores/tickets';

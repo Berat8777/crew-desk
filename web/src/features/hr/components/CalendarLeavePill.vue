@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhTooltip } from '@phishyhub/design-system';
+import { PhTooltip } from '@crewdesk/design-system';
 import UserAvatar from '../../../components/shared/UserAvatar.vue';
 import { LEAVE_STATUS_META } from './LeaveStatusBadge.vue';
 import { LEAVE_TYPE_META } from '../lib/leaveMeta';

@@ -34,7 +34,7 @@ module.exports = {
       {
         replacements: {
           id: AI_BOT_USER_ID,
-          email: 'ai@phishyhub.local',
+          email: 'ai@crewdesk.local',
           passwordHash,
           firstName: 'AI',
           lastName: 'Assistant',

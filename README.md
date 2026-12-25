@@ -1,4 +1,4 @@
-# Phishy Hub
+# CrewDesk
 
 A fully-built internal ERP + team chat + AI assistant platform, built and manually verified end-to-end as a single-developer internship project — not hardened for production deployment (dev-only hardcoded credentials throughout, see `docker-compose.yml`/`.env.example`). Express backend with real-time Socket.IO, PostgreSQL persistence, S3-compatible file storage, JWT auth with role-based access control, and an AI-powered code assistant with semantic search.
 
@@ -26,8 +26,8 @@ The API publishes a versioned REST contract (`/api/v1/*`) + a Socket.IO real-tim
 ### 1. Start backing services
 
 ```bash
-git clone https://github.com/Berat8777/Phishy-Hub.git
-cd Phishy-Hub
+git clone https://github.com/Berat8777/crew-desk.git
+cd crew-desk
 docker-compose up -d
 ```
 
@@ -68,12 +68,12 @@ All demo users have password `Password123!`:
 
 | Email | Role | Department |
 |---|---|---|
-| admin@phishyhub.local | admin | Engineering |
-| hr@phishyhub.local | hr | Human Resources |
-| dev1@phishyhub.local | developer | Engineering |
-| dev2@phishyhub.local | developer | Engineering |
-| sales1@phishyhub.local | sales | Sales |
-| employee1@phishyhub.local | employee | Support |
+| admin@crewdesk.local | admin | Engineering |
+| hr@crewdesk.local | hr | Human Resources |
+| dev1@crewdesk.local | developer | Engineering |
+| dev2@crewdesk.local | developer | Engineering |
+| sales1@crewdesk.local | sales | Sales |
+| employee1@crewdesk.local | employee | Support |
 
 **Note**: `dev1` is the manager of the Engineering department and will approve leave requests for team members in that department. Other departments have no manager and requests auto-escalate to HR.
 

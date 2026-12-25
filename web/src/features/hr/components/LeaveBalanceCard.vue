@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhCard, PhProgressBar } from '@phishyhub/design-system';
-import type { ProgressBarVariant } from '@phishyhub/design-system';
+import { PhCard, PhProgressBar } from '@crewdesk/design-system';
+import type { ProgressBarVariant } from '@crewdesk/design-system';
 import { LEAVE_TYPE_META } from '../lib/leaveMeta';
 import type { LeaveBalanceDTO } from '../../../api/types';
 

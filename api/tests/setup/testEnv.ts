@@ -8,16 +8,16 @@
  * present in `process.env` — so anything we set here "wins" over `.env`
  * without needing to touch `.env`/`.env.example` or any source file.
  *
- * Test isolation strategy: a dedicated physical database (`phishy_hub_test`,
+ * Test isolation strategy: a dedicated physical database (`crew_desk_test`,
  * see tests/setup/globalSetup.ts) is dropped and recreated once per `npm
  * test` run, migrated + demo-seeded fresh. Individual tests don't need to
  * clean up after themselves for the suite to be repeatable — only within a
  * single run must they avoid colliding with each other (unique emails/etc.),
  * which is handled in tests/helpers/factories.ts. The real dev/demo database
- * (`phishy_hub`) is never touched by this suite.
+ * (`crew_desk`) is never touched by this suite.
  */
 process.env.NODE_ENV = 'test';
-process.env.DB_NAME = process.env.TEST_DB_NAME || 'phishy_hub_test';
+process.env.DB_NAME = process.env.TEST_DB_NAME || 'crew_desk_test';
 
 // Generous rate limits so a test file that legitimately fires many
 // login/register/refresh calls in a short window (e.g. the concurrent

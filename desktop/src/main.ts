@@ -18,7 +18,7 @@ import { showNativeNotification, type ShowNotificationOptions } from './notifica
 // Must run before `app.whenReady()` — Electron requires scheme privileges to
 // be registered at module load time.
 const APP_SCHEME = 'app';
-const APP_HOST = 'phishy-hub';
+const APP_HOST = 'crew-desk';
 protocol.registerSchemesAsPrivileged([
   {
     scheme: APP_SCHEME,
@@ -77,7 +77,7 @@ function mimeTypeFor(filePath: string): string {
 }
 
 /**
- * Serves the built `web/dist` under a custom `app://phishy-hub/...` origin.
+ * Serves the built `web/dist` under a custom `app://crew-desk/...` origin.
  * `createWebHistory` (web/src/router/index.ts) needs a real origin with
  * path-based routing to work at all — a bare `file://` load breaks it, and
  * switching the router to hash history was explicitly ruled out (that's a
@@ -257,13 +257,13 @@ function setUnreadBadge(count: number): void {
     app.setBadgeCount(count);
   }
 
-  tray?.setToolTip(count > 0 ? `Phishy Hub (${count} unread)` : 'Phishy Hub');
+  tray?.setToolTip(count > 0 ? `CrewDesk (${count} unread)` : 'CrewDesk');
 }
 
 function buildTrayMenu(): Menu {
   const openAtLogin = app.getLoginItemSettings().openAtLogin;
   return Menu.buildFromTemplate([
-    { label: 'Open Phishy Hub', click: focusWindow },
+    { label: 'Open CrewDesk', click: focusWindow },
     { type: 'separator' },
     {
       label: 'Start on login',
@@ -288,7 +288,7 @@ function buildTrayMenu(): Menu {
 function createTray(): void {
   const icon = nativeImage.createFromPath(ICON_PATH).resize({ width: 16, height: 16 });
   tray = new Tray(icon);
-  tray.setToolTip('Phishy Hub');
+  tray.setToolTip('CrewDesk');
   tray.setContextMenu(buildTrayMenu());
   tray.on('double-click', focusWindow);
 }
@@ -314,7 +314,7 @@ if (!gotSingleInstanceLock) {
 
   app.whenReady().then(() => {
     if (process.platform === 'win32') {
-      app.setAppUserModelId('com.phishyhub.desktop');
+      app.setAppUserModelId('com.crewdesk.desktop');
     }
 
     registerAppProtocol();

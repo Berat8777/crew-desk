@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { PhButton, PhTextarea } from '@phishyhub/design-system';
+import { PhButton, PhTextarea } from '@crewdesk/design-system';
 
 const props = defineProps<{
   initialBody: string;

@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { IconName } from '@phishyhub/design-system';
+import type { IconName } from '@crewdesk/design-system';
 import type { TicketStatus } from '../../../api/types';
 
 export interface TicketStatusMeta {
@@ -26,7 +26,7 @@ export const TICKET_STATUS_ORDER: TicketStatus[] = ['open', 'in_progress', 'reso
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PhIcon } from '@phishyhub/design-system';
+import { PhIcon } from '@crewdesk/design-system';
 
 const props = defineProps<{ status: TicketStatus }>();
 const meta = computed(() => TICKET_STATUS_META[props.status]);

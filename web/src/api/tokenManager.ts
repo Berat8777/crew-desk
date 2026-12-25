@@ -21,7 +21,7 @@ import { ApiError } from './errors';
  *     use those instead of presenting our (now-stale) refresh token too.
  */
 
-const STORAGE_KEY = 'phishyhub.auth';
+const STORAGE_KEY = 'crewdesk.auth';
 const LOCK_NAME = 'ph-token-refresh';
 /** Implementer's choice, not mandated by CONTRACT.md: refresh ~60s before the access token actually expires. */
 const PROACTIVE_REFRESH_BUFFER_MS = 60_000;
