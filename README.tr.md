@@ -97,7 +97,7 @@ cd api
 npm test
 ```
 
-97 entegrasyon testi gerçek Postgres ve MinIO üzerinde, her çalıştırmada yeniden
+100 entegrasyon testi gerçek Postgres ve MinIO üzerinde, her çalıştırmada yeniden
 oluşturulan ayrı bir veritabanında çalışır. Kimlik doğrulama, yetkilendirme,
 kanal ve mesajlar, dosyalar, izin onayları, ticket'lar, soketler ve güvenlik
 kontrolleri kapsanır. İstemcilerde tip kontrolü vardır, otomatik test yoktur.
@@ -109,7 +109,6 @@ kontrolleri kapsanır. İstemcilerde tip kontrolü vardır, otomatik test yoktur
 - API'ye erişebilen herkes `employee` olarak kaydolabilir. Davet ya da e-posta doğrulaması yoktur.
 - Giriş yapmış her kullanıcı tüm ticket'ları ve toplantıları görebilir.
 - Açık bir soket, access token süresi dolunca kapanmaz; kullanıcı askıya alınır ya da silinirse kapanır.
-- Bağlıyken bir kanala eklenen kullanıcı, kanalın canlı mesajlarını ancak yeniden bağlanınca alır.
 - Web istemcisi token'ları `localStorage`'da saklar.
 - Mobil yalnızca sohbeti kapsar; uzak push bildirimleri API'ye bağlı değildir.
 - Masaüstü kurulum paketi derlenmedi ve denenmedi.

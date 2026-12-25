@@ -4,7 +4,7 @@ import { getDefaultOrganizationId } from './auth.service';
 import { assertChannelAdmin, assertChannelMember } from './authz.service';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 import { paginate, PaginationParams } from './pagination.service';
-import { leaveChannelRoom } from '../sockets/membership';
+import { joinChannelRoom, leaveChannelRoom } from '../sockets/membership';
 import type { ChannelType } from '../utils/constants';
 
 export interface ChannelListItemDTO extends Record<string, unknown> {
@@ -165,7 +165,7 @@ export async function createChannel(
   // Channel + its initial ChannelMember rows must land together — if the
   // bulkCreate below failed after the channel row committed, callers would
   // be left with a channel no one (not even its creator) can see or use.
-  return sequelize.transaction(async (transaction) => {
+  const created = await sequelize.transaction(async (transaction) => {
     const channel = await Channel.create(
       {
         organizationId,
@@ -190,6 +190,9 @@ export async function createChannel(
 
     return channel;
   });
+
+  joinChannelRoom(Array.from(memberIds), created.id);
+  return created;
 }
 
 export async function joinChannel(userId: string, channelId: string): Promise<InstanceType<typeof ChannelMember>> {
@@ -199,7 +202,9 @@ export async function joinChannel(userId: string, channelId: string): Promise<In
   }
   const existing = await ChannelMember.findOne({ where: { channelId, userId } });
   if (existing) throw new ConflictError('Already a member of this channel');
-  return ChannelMember.create({ channelId, userId, channelRole: 'member', joinedAt: new Date() });
+  const membership = await ChannelMember.create({ channelId, userId, channelRole: 'member', joinedAt: new Date() });
+  joinChannelRoom([userId], channelId);
+  return membership;
 }
 
 export async function leaveChannel(userId: string, channelId: string): Promise<void> {
@@ -218,7 +223,14 @@ export async function addMember(
   await assertChannelAdmin(actorId, actorRole as never, channelId);
   const existing = await ChannelMember.findOne({ where: { channelId, userId: targetUserId } });
   if (existing) throw new ConflictError('User is already a member of this channel');
-  return ChannelMember.create({ channelId, userId: targetUserId, channelRole: 'member', joinedAt: new Date() });
+  const membership = await ChannelMember.create({
+    channelId,
+    userId: targetUserId,
+    channelRole: 'member',
+    joinedAt: new Date(),
+  });
+  joinChannelRoom([targetUserId], channelId);
+  return membership;
 }
 
 export async function removeMember(

@@ -95,7 +95,7 @@ cd api
 npm test
 ```
 
-97 integration tests run against real Postgres and MinIO, in a separate database
+100 integration tests run against real Postgres and MinIO, in a separate database
 that is recreated on every run. They cover authentication, authorization,
 channels and messages, files, leave approvals, tickets, sockets and the
 security guards. The clients have type checks but no automated tests.
@@ -107,7 +107,6 @@ security guards. The clients have type checks but no automated tests.
 - Anyone who can reach the API can register as an `employee`. There is no invitation or email verification.
 - Every signed-in user can see all tickets and meetings.
 - An open socket is not closed when its access token expires; suspending or deleting a user does close it.
-- Someone added to a channel while connected gets its live messages only after reconnecting.
 - Tokens are stored in `localStorage` on the web.
 - Mobile covers chat only, and remote push is not wired to the API.
 - The desktop installer has not been built or tested.

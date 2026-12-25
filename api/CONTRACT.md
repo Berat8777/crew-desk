@@ -553,7 +553,8 @@ const socket = io('http://<host>:3000', { auth: { token: accessToken } });
   çıkarılırsa ilgili odadan çıkarır; rol değişikliği ise ancak yeniden
   bağlanınca geçerli olur.
 - Bağlantıda otomatik katılınan odalar: `user:{userId}` + o an üye olunan
-  **her** `channel:{channelId}`.
+  **her** `channel:{channelId}`. Bağlıyken bir kanala eklenen kullanıcı kanalın
+  odasına yeniden bağlanmadan alınır.
 
 ### 4.2 Client → Server event'leri
 

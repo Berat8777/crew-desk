@@ -2,8 +2,8 @@ import { getIo } from './index';
 import { logger } from '../utils/logger';
 
 /**
- * Rooms are joined at connection time, so a permission that is revoked later
- * has to be applied to the user's live sockets as well. Best-effort: the
+ * Rooms are joined at connection time, so access that is granted or revoked
+ * later has to be applied to the user's live sockets as well. Best-effort: the
  * change is already saved, and nothing is connected when the socket layer
  * isn't running.
  */
@@ -13,6 +13,11 @@ function withIo(action: (io: ReturnType<typeof getIo>) => void): void {
   } catch (err) {
     logger.debug({ err }, 'skipped live socket update');
   }
+}
+
+/** Lets new members receive the channel's events without reconnecting. */
+export function joinChannelRoom(userIds: string[], channelId: string): void {
+  withIo((io) => io.in(userIds.map((id) => `user:${id}`)).socketsJoin(`channel:${channelId}`));
 }
 
 /** Stops a removed member from receiving the channel's events. */

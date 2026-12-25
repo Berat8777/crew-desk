@@ -41,7 +41,11 @@ export function initEventBridge(): void {
     const channelsStore = useChannelsStore();
     const authStore = useAuthStore();
     messagesStore.receiveMessage(message, tempId);
-    if (!message.replyToMessageId) {
+    if (!channelsStore.getChannel(message.channelId)) {
+      // Added to this channel after the list was loaded. The fetched entry
+      // already carries the preview and unread count for this message.
+      void channelsStore.fetchChannels().catch(() => undefined);
+    } else if (!message.replyToMessageId) {
       channelsStore.applyIncomingMessagePreview({
         channelId: message.channelId,
         message: { id: message.id, body: message.body, senderId: message.senderId, createdAt: message.createdAt },

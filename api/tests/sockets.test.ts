@@ -90,6 +90,44 @@ describe('socket.io', () => {
     expect(ownerAck.success).toBe(true);
   });
 
+  it('members added while connected receive messages without reconnecting', async () => {
+    const owner = await registerAndLogin(server.app);
+    const invited = await registerAndLogin(server.app);
+    const addedLater = await registerAndLogin(server.app);
+    const joiner = await registerAndLogin(server.app);
+
+    const received = new Map<string, string[]>();
+    for (const user of [owner, invited, addedLater, joiner]) {
+      const socket = connect(user.accessToken);
+      const bodies: string[] = [];
+      received.set(user.userId, bodies);
+      socket.on('message:new', ({ message }) => bodies.push(message.body));
+      await new Promise<void>((resolve, reject) => {
+        socket.on('connect', () => resolve());
+        socket.on('connect_error', reject);
+      });
+      // Acked only once the server has finished joining the initial rooms.
+      await new Promise((resolve) => socket.timeout(500).emit('channel:leave', { channelId: 'none' }, resolve));
+    }
+
+    const as = (user: AuthedSession, method: 'post', url: string, body: object = {}) =>
+      request(server.app)[method](`/api/v1${url}`).set('Authorization', bearer(user.accessToken)).send(body);
+
+    const createRes = await as(owner, 'post', '/channels', {
+      type: 'public',
+      name: `live-join-${uniqueEmail('c')}`,
+      memberIds: [invited.userId],
+    });
+    const channelId = createRes.body.data.id;
+    expect((await as(owner, 'post', `/channels/${channelId}/members`, { userId: addedLater.userId })).status).toBe(201);
+    expect((await as(joiner, 'post', `/channels/${channelId}/join`)).status).toBe(201);
+    await as(owner, 'post', `/channels/${channelId}/messages`, { body: 'hello everyone' });
+
+    for (const user of [owner, invited, addedLater, joiner]) {
+      await expect.poll(() => received.get(user.userId)).toEqual(['hello everyone']);
+    }
+  });
+
   it('a message sent by one client is broadcast to another member in the same channel as message:new', async () => {
     const userA = await registerAndLogin(server.app);
     const userB = await registerAndLogin(server.app);
