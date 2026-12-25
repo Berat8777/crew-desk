@@ -1,14 +1,8 @@
 import { Request, Response } from 'express';
 import * as authService from '../services/auth.service';
 import { toUserDTOWithManagement, getUserById } from '../services/user.service';
+import { requestMeta } from '../utils/requestMeta';
 import { sendSuccess } from '../utils/response';
-
-function requestMeta(req: Request) {
-  return {
-    userAgent: req.headers['user-agent'] ?? null,
-    ip: req.ip ?? null,
-  };
-}
 
 export async function register(req: Request, res: Response): Promise<void> {
   const user = await authService.registerUser(req.body);

@@ -188,10 +188,15 @@ Aksi belirtilmedikçe hepsi `Authorization: Bearer <accessToken>` gerektirir ve
 | GET | `/users` | herkes | `?role=&status=&departmentId=&q=` + offset pagination |
 | GET | `/users/:id` | herkes | - |
 | PATCH | `/users/me` | herkes (kendi) | `{firstName?, lastName?, avatarFileId?}` |
-| POST | `/users/me/change-password` | herkes (kendi) | `{currentPassword, newPassword}` |
+| POST | `/users/me/change-password` | herkes (kendi) | `{currentPassword, newPassword}` → `{changed, accessToken, refreshToken, accessTokenExpiresIn}` |
 | POST | `/users` | `admin`,`hr` | `{email, password, firstName, lastName, role?, departmentId?}` |
 | PATCH | `/users/:id` | `admin`,`hr` (admin hesaplarını yalnızca `admin`) | `{role?, status?, departmentId?}` |
 | DELETE | `/users/:id` | `admin` | Soft delete (`paranoid`) |
+
+Şifre değişince kullanıcının **tüm** refresh token'ları iptal edilir ve soketleri
+kapatılır. İsteği yapan client yanıttaki yeni token'larla devam eder ve soketini
+bunlarla yeniden açar. Diğer cihazlardaki access token'lar en fazla kendi ömürleri
+(15 dakika) kadar daha geçerli kalır.
 
 Kullanıcı DTO'sunda `passwordHash` **hiçbir zaman** dönmez (model `defaultScope`
 ile hariç tutuluyor).

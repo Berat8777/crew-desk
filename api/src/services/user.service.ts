@@ -1,11 +1,12 @@
 import { Op, WhereOptions } from 'sequelize';
 import bcrypt from 'bcrypt';
-import { User, Department } from '../models';
+import { sequelize, User, Department, RefreshToken } from '../models';
 import { NotFoundError, ConflictError, BadRequestError, ForbiddenError } from '../utils/errors';
 import { env } from '../config/env';
 import { paginate, PaginationParams } from './pagination.service';
 import { getManagedDepartmentIds } from './authz.service';
 import { disconnectUser } from '../sockets/membership';
+import { issueTokenPair, type RequestMeta, type TokenPair } from './auth.service';
 import type { UserRole, UserStatus } from '../utils/constants';
 
 export interface UserDTO {
@@ -84,13 +85,31 @@ export async function updateOwnProfile(
   return user;
 }
 
-export async function changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
-  const user = await User.scope('withPassword').findByPk(userId);
-  if (!user) throw new NotFoundError('User not found');
-  const matches = await bcrypt.compare(currentPassword, user.passwordHash);
-  if (!matches) throw new BadRequestError('Current password is incorrect');
-  user.passwordHash = await bcrypt.hash(newPassword, env.bcryptRounds);
-  await user.save();
+/**
+ * Changes the password and signs the user out everywhere: every refresh token
+ * is revoked and every socket closed. The caller gets a new token pair, so
+ * only the session that made the change goes on.
+ */
+export async function changePassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+  meta: RequestMeta,
+): Promise<TokenPair> {
+  const tokens = await sequelize.transaction(async (transaction) => {
+    const user = await User.scope('withPassword').findByPk(userId, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!user) throw new NotFoundError('User not found');
+    const matches = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!matches) throw new BadRequestError('Current password is incorrect');
+    user.passwordHash = await bcrypt.hash(newPassword, env.bcryptRounds);
+    await user.save({ transaction });
+
+    await RefreshToken.update({ revokedAt: new Date() }, { where: { userId, revokedAt: null }, transaction });
+    return issueTokenPair(user.id, user.role, meta, undefined, transaction);
+  });
+
+  disconnectUser(userId);
+  return tokens;
 }
 
 /**

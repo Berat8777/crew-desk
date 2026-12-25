@@ -49,6 +49,5 @@ packaged app to reach it.
 ## Known limitations
 
 - `npm run package` has not been tested: no installer has been built or signed.
-- `assets/icon.png` is a placeholder. macOS and Windows installers need real `.icns`/`.ico` artwork.
 - Launch at login has not been checked across a real reboot.
 - The taskbar badge is a dot without a number.

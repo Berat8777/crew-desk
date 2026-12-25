@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as userService from '../services/user.service';
 import { parsePaginationQuery } from '../services/pagination.service';
+import { requestMeta } from '../utils/requestMeta';
 import { sendSuccess } from '../utils/response';
 
 export async function list(req: Request, res: Response): Promise<void> {
@@ -29,8 +30,13 @@ export async function updateMe(req: Request, res: Response): Promise<void> {
 }
 
 export async function changePassword(req: Request, res: Response): Promise<void> {
-  await userService.changePassword(req.user!.id, req.body.currentPassword, req.body.newPassword);
-  sendSuccess(res, { changed: true });
+  const tokens = await userService.changePassword(
+    req.user!.id,
+    req.body.currentPassword,
+    req.body.newPassword,
+    requestMeta(req),
+  );
+  sendSuccess(res, { changed: true, ...tokens });
 }
 
 export async function adminCreate(req: Request, res: Response): Promise<void> {

@@ -9,7 +9,7 @@ import { io as ioClient, Socket } from 'socket.io-client';
 import { env } from '../src/config/env';
 import { REDACT_PATHS } from '../src/utils/logger';
 import { startTestServer, type TestSocketServer } from './helpers/testServer';
-import { registerAndLogin, loginDemoUser, bearer, uniqueEmail } from './helpers/factories';
+import { registerAndLogin, login, loginDemoUser, bearer, uniqueEmail } from './helpers/factories';
 import { DEMO_USERS } from './helpers/demoUsers';
 
 describe('revoked access reaches live sockets', () => {
@@ -88,6 +88,53 @@ describe('revoked access reaches live sockets', () => {
       .send({ status: 'suspended' });
     expect(res.status).toBe(200);
     expect(await disconnected).toBe('io server disconnect');
+  });
+
+  it('changing the password ends every other session and keeps the current one', async () => {
+    const user = await registerAndLogin(server.app);
+    const otherDevice = (await login(server.app, user.email, user.password)).body.data;
+    const socket = await connect(otherDevice.accessToken);
+    await new Promise((resolve) => socket.timeout(500).emit('channel:leave', { channelId: 'none' }, resolve));
+    const disconnected = new Promise<string>((resolve) => socket.on('disconnect', resolve));
+    const change = (currentPassword: string) =>
+      request(server.app)
+        .post('/api/v1/users/me/change-password')
+        .set('Authorization', bearer(user.accessToken))
+        .send({ currentPassword, newPassword: 'a-new-Password1' });
+    const refresh = (refreshToken: string) =>
+      request(server.app).post('/api/v1/auth/refresh').send({ refreshToken });
+
+    expect((await change('not-the-password')).status).toBe(400);
+    expect(socket.connected).toBe(true);
+
+    const changed = await change(user.password);
+    expect(changed.status).toBe(200);
+    expect(await disconnected).toBe('io server disconnect');
+
+    expect((await refresh(otherDevice.refreshToken)).status).toBe(401);
+    expect((await refresh(user.refreshToken)).status).toBe(401);
+    expect((await refresh(changed.body.data.refreshToken)).status).toBe(200);
+    expect((await login(server.app, user.email, user.password)).status).toBe(401);
+    expect((await login(server.app, user.email, 'a-new-Password1')).status).toBe(200);
+  });
+
+  it('a refresh racing with a password change never survives it', async () => {
+    const user = await registerAndLogin(server.app);
+    const [refreshed, changed] = await Promise.all([
+      request(server.app).post('/api/v1/auth/refresh').send({ refreshToken: user.refreshToken }),
+      request(server.app)
+        .post('/api/v1/users/me/change-password')
+        .set('Authorization', bearer(user.accessToken))
+        .send({ currentPassword: user.password, newPassword: 'a-new-Password1' }),
+    ]);
+    expect(changed.status).toBe(200);
+    expect([200, 401]).toContain(refreshed.status);
+    if (refreshed.status === 200) {
+      const again = await request(server.app)
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: refreshed.body.data.refreshToken });
+      expect(again.status).toBe(401);
+    }
   });
 
   it('a download link is signed for the public endpoint without contacting it', async () => {

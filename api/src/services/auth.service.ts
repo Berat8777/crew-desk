@@ -83,7 +83,7 @@ export async function registerUser(input: {
   return user;
 }
 
-async function issueTokenPair(
+export async function issueTokenPair(
   userId: string,
   role: UserRole,
   meta: RequestMeta,
@@ -179,6 +179,11 @@ export async function refresh(presentedToken: string, meta: RequestMeta): Promis
   // at runtime but isn't in the public TS types — track completion locally instead.
   let settled = false;
   try {
+    // Locked before the token row, in the same order as changePassword():
+    // otherwise a refresh running alongside it could mint a token that
+    // escapes the revocation.
+    const user = await User.findByPk(payload.sub, { transaction, lock: Transaction.LOCK.SHARE });
+
     const record = await RefreshToken.findByPk(payload.jti, {
       transaction,
       lock: Transaction.LOCK.UPDATE,
@@ -212,7 +217,6 @@ export async function refresh(presentedToken: string, meta: RequestMeta): Promis
       throw new UnauthorizedError('Refresh token has been revoked, please log in again');
     }
 
-    const user = await User.findByPk(record.userId, { transaction });
     if (!user || user.status !== 'active') {
       throw new UnauthorizedError('Account is no longer active');
     }

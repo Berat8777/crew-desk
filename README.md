@@ -7,8 +7,11 @@ approvals and an AI assistant that answers questions about the codebase. One
 API serves web, desktop and mobile clients. I built it as an internship project;
 it is not hardened for production (see [Limitations](#limitations)).
 
-<!-- Screenshots: put the images in docs/screenshots/ and link them here. -->
-> Screenshots will be added here.
+| Chat with threads, mentions and reactions | Ticket board |
+|---|---|
+| ![Chat with threads, mentions and reactions](docs/screenshots/chat.png) | ![Ticket board](docs/screenshots/board.png) |
+| **Team leave calendar** | **Searching the indexed codebase** |
+| ![Team leave calendar](docs/screenshots/calendar.png) | ![Searching the indexed codebase](docs/screenshots/ai.png) |
 
 ## What it does
 
@@ -95,7 +98,7 @@ cd api
 npm test
 ```
 
-100 integration tests run against real Postgres and MinIO, in a separate database
+102 integration tests run against real Postgres and MinIO, in a separate database
 that is recreated on every run. They cover authentication, authorization,
 channels and messages, files, leave approvals, tickets, sockets and the
 security guards. The clients have type checks but no automated tests.

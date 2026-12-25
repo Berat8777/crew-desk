@@ -7,8 +7,11 @@ onayları ve kod tabanı hakkındaki soruları yanıtlayan bir yapay zeka asista
 Web, masaüstü ve mobil istemciler tek bir API'yi kullanır. Staj projesi olarak
 geliştirdim; production için sıkılaştırılmadı (bkz. [Sınırlamalar](#sınırlamalar)).
 
-<!-- Ekran görüntüleri: dosyaları docs/screenshots/ içine koyup buradan bağlayın. -->
-> Ekran görüntüleri buraya eklenecek.
+| Thread, mention ve tepkilerle sohbet | Ticket panosu |
+|---|---|
+| ![Thread, mention ve tepkilerle sohbet](docs/screenshots/chat.png) | ![Ticket panosu](docs/screenshots/board.png) |
+| **Ekip izin takvimi** | **İndekslenmiş kodda arama** |
+| ![Ekip izin takvimi](docs/screenshots/calendar.png) | ![İndekslenmiş kodda arama](docs/screenshots/ai.png) |
 
 ## Ne yapar
 
@@ -97,7 +100,7 @@ cd api
 npm test
 ```
 
-100 entegrasyon testi gerçek Postgres ve MinIO üzerinde, her çalıştırmada yeniden
+102 entegrasyon testi gerçek Postgres ve MinIO üzerinde, her çalıştırmada yeniden
 oluşturulan ayrı bir veritabanında çalışır. Kimlik doğrulama, yetkilendirme,
 kanal ve mesajlar, dosyalar, izin onayları, ticket'lar, soketler ve güvenlik
 kontrolleri kapsanır. İstemcilerde tip kontrolü vardır, otomatik test yoktur.
