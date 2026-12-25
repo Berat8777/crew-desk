@@ -7,6 +7,7 @@ import { logger } from '../../utils/logger';
 import { walkRepoFiles } from './fileWalker';
 import { chunkFile, buildEmbeddingInput, detectLanguage, type Chunk } from './chunker';
 import { embedTexts } from './embedding.service';
+import { acquireIndexLock, type IndexLock } from './indexLock';
 import type { AiIndexRunTrigger } from '../../utils/constants';
 
 export interface IndexProgress {
@@ -19,14 +20,8 @@ export interface IndexProgress {
 
 export type IndexProgressCallback = (progress: IndexProgress) => void;
 
-/**
- * In-process guard against overlapping runs, in addition to the DB check
- * below — the DB check alone has a race window between "check" and
- * "insert", closed by this synchronous flag (a single Node process handles
- * all requests here, so this is sufficient; presence.handler.ts makes the same
- * single-process assumption).
- */
-let runningInProcess = false;
+/** Held from `beginIndexRun()` until the matching `executeIndexRun()` ends. */
+let heldLock: IndexLock | null = null;
 
 function toVectorLiteral(vector: number[]): string {
   return `[${vector.join(',')}]`;
@@ -43,7 +38,7 @@ interface FileRecord {
 }
 
 /**
- * Guard + row-creation half of an index run — fast (one DB round trip),
+ * Guard + row-creation half of an index run — fast (a few queries),
  * throws `ConflictError` (409) if a run is already in progress. Split out
  * from `executeIndexRun()` below so `POST /ai/index` can await just this
  * part, return the created (status: 'running') row immediately, and let the
@@ -54,22 +49,31 @@ export async function beginIndexRun(input: {
   trigger: AiIndexRunTrigger;
   startedById?: string | null;
 }): Promise<InstanceType<typeof AiIndexRun>> {
-  if (runningInProcess) {
-    throw new ConflictError('An AI index run is already in progress');
-  }
-  const alreadyRunning = await AiIndexRun.findOne({ where: { status: 'running' } });
-  if (alreadyRunning) {
+  const lock = await acquireIndexLock();
+  if (!lock) {
     throw new ConflictError('An AI index run is already in progress');
   }
 
-  runningInProcess = true;
-  return AiIndexRun.create({
-    status: 'running',
-    trigger: input.trigger,
-    startedById: input.startedById ?? null,
-    isActive: false,
-    startedAt: new Date(),
-  });
+  try {
+    // Holding the lock means nothing else is indexing, so a run still marked
+    // `running` belongs to a process that died before finishing it.
+    await AiIndexRun.update(
+      { status: 'failed', errorMessage: 'Interrupted before it finished', finishedAt: new Date() },
+      { where: { status: 'running' } },
+    );
+    const run = await AiIndexRun.create({
+      status: 'running',
+      trigger: input.trigger,
+      startedById: input.startedById ?? null,
+      isActive: false,
+      startedAt: new Date(),
+    });
+    heldLock = lock;
+    return run;
+  } catch (err) {
+    await lock.release();
+    throw err;
+  }
 }
 
 /** The long-running half — walk/chunk/embed/activate. On any throw: marks `run` failed and leaves the previous active run untouched. */
@@ -90,7 +94,9 @@ export async function executeIndexRun(
     onProgress?.({ runId: run.id, status: 'failed', filesProcessed: 0, totalFiles: 0, chunkCount: run.chunkCount ?? 0 });
     return run;
   } finally {
-    runningInProcess = false;
+    const lock = heldLock;
+    heldLock = null;
+    await lock?.release().catch((err) => logger.warn({ err }, 'ai indexing.service: failed to release the index lock'));
   }
 }
 

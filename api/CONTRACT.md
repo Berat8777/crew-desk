@@ -788,6 +788,10 @@ entitlement).
 - **`POST /ai/index` işi beklemez**: `beginIndexRun()` hızlı kısmı (409
   kontrolü, run satırı), `executeIndexRun()` uzun kısmı yapar. `npm run
   ai:index` ikisini sırayla bekler.
+- **Aynı anda tek indeksleme**: kilit bir Postgres advisory lock'tur
+  (`indexLock.ts`); API ile `npm run ai:index` aynı kilidi kullanır. Süreç
+  yarıda ölürse Postgres kilidi bırakır, sonraki çalıştırma yarım kalan run'ı
+  `failed` olarak işaretler.
 - **`@ai` mention akışı `createMessage()` içinden değil**, broadcast'ten sonra
   controller ve socket handler'dan tetiklenir; mesaj servisi socket katmanından
   bağımsız kalır.
