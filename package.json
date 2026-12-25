@@ -4,5 +4,12 @@
   "workspaces": [
     "web",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "services:up": "docker compose --env-file api/.env up -d --wait",
+    "services:down": "docker compose --env-file api/.env down"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
 }

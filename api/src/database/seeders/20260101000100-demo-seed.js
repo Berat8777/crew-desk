@@ -4,13 +4,30 @@ const { randomUUID } = require('crypto');
 const bcrypt = require('bcrypt');
 
 const BCRYPT_ROUNDS = Number(process.env.BCRYPT_ROUNDS) || 12;
-const DEMO_PASSWORD = 'Password123!';
+const MIN_PASSWORD_LENGTH = 8;
+
+// Seeding creates accounts with a shared password, and undoing it empties the
+// tables, so neither may ever run against production.
+function assertNotProduction() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('The demo seeder must not run with NODE_ENV=production');
+  }
+}
+
+function getDemoPassword() {
+  const password = process.env.DEMO_USER_PASSWORD;
+  if (!password || password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`Set DEMO_USER_PASSWORD (at least ${MIN_PASSWORD_LENGTH} characters) before seeding`);
+  }
+  return password;
+}
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
+    assertNotProduction();
     const now = new Date();
-    const passwordHash = await bcrypt.hash(DEMO_PASSWORD, BCRYPT_ROUNDS);
+    const passwordHash = await bcrypt.hash(getDemoPassword(), BCRYPT_ROUNDS);
 
     const orgId = randomUUID();
     await queryInterface.bulkInsert('organizations', [
@@ -409,12 +426,13 @@ module.exports = {
     );
 
     // eslint-disable-next-line no-console
-    console.log(`\nSeeded demo data. All demo users share the password: ${DEMO_PASSWORD}`);
+    console.log('\nSeeded demo data. All demo users share the password in DEMO_USER_PASSWORD:');
     // eslint-disable-next-line no-console
     console.log(users.map((u) => `  - ${u.email} (${u.role})`).join('\n'));
   },
 
   async down(queryInterface) {
+    assertNotProduction();
     await queryInterface.bulkDelete('leave_balances', null, {});
     await queryInterface.bulkDelete('leave_request_reviews', null, {});
     await queryInterface.bulkDelete('leave_requests', null, {});

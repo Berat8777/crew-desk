@@ -1,16 +1,22 @@
-version: '3.8'
-
+# Ports and credentials come from api/.env, so they are defined in one place:
+#   docker compose --env-file api/.env up -d
 services:
   postgres:
     image: pgvector/pgvector:pg15
     container_name: crewdesk_postgres
     restart: always
     environment:
-      POSTGRES_USER: crewdesk_user
-      POSTGRES_PASSWORD: crewdesk_password
-      POSTGRES_DB: crew_desk
+      POSTGRES_USER: ${DB_USER:?set DB_USER in api/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in api/.env}
+      POSTGRES_DB: ${DB_NAME:?set DB_NAME in api/.env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
     ports:
-      - "5433:5432"
+      # Only the API on this machine talks to Postgres.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -19,11 +25,12 @@ services:
     container_name: crewdesk_minio
     restart: always
     environment:
-      MINIO_ROOT_USER: minio_admin
-      MINIO_ROOT_PASSWORD: minio_password123
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?set MINIO_ACCESS_KEY in api/.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?set MINIO_SECRET_KEY in api/.env}
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      # Clients download files directly from MinIO through presigned URLs.
+      - "${MINIO_INTERNAL_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data

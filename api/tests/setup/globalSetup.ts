@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { Client } from 'pg';
 import { execSync } from 'child_process';
+import { DEMO_PASSWORD } from '../helpers/demoUsers';
 
 /**
  * Vitest `globalSetup`: runs exactly once, before any test file/worker
@@ -28,14 +29,14 @@ export default async function globalSetup(): Promise<void> {
   await admin.connect();
   try {
     // WITH (FORCE) (Postgres 13+) drops even if a previous crashed run left
-    // connections open — this repo's docker-compose pins postgres:15-alpine.
+    // connections open — docker-compose.yml runs Postgres 15.
     await admin.query(`DROP DATABASE IF EXISTS "${TEST_DB_NAME}" WITH (FORCE)`);
     await admin.query(`CREATE DATABASE "${TEST_DB_NAME}"`);
   } finally {
     await admin.end();
   }
 
-  const childEnv = { ...process.env, DB_NAME: TEST_DB_NAME, NODE_ENV: 'test' };
+  const childEnv = { ...process.env, DB_NAME: TEST_DB_NAME, NODE_ENV: 'test', DEMO_USER_PASSWORD: DEMO_PASSWORD };
 
   // sequelize-cli reads its connection info from src/database/config.js,
   // which itself reads DB_* from process.env — overriding DB_NAME in the
@@ -47,7 +48,6 @@ export default async function globalSetup(): Promise<void> {
   // Propagate to the parent process so it's inherited by worker threads too.
   process.env.DB_NAME = TEST_DB_NAME;
 
-  // eslint-disable-next-line no-console
   console.log(`[globalSetup] test database "${TEST_DB_NAME}" migrated + seeded`);
 }
 

@@ -5,7 +5,7 @@
  * (email/password/role), only create new rows that reference them (e.g. a
  * leave request reviewed by HR). See CONTRACT.md §8.
  */
-export const DEMO_PASSWORD = 'Password123!';
+export const DEMO_PASSWORD = 'test-only-Password1';
 
 export const DEMO_USERS = {
   admin: 'admin@crewdesk.local',
