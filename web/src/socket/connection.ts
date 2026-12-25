@@ -18,8 +18,7 @@ function createSocket(): AppSocket {
     // Callback form (not a static object) — re-evaluated on every reconnect
     // attempt, so it always sends the CURRENT access token. A static object
     // would pin the token from the first connect forever, which breaks every
-    // reconnect after the access token's ~15min expiry (CONTRACT.md §4.1 —
-    // the socket dies on that boundary and must reconnect with a fresh token).
+    // reconnect after the access token's ~15min expiry (CONTRACT.md §4.1).
     auth: (cb) => cb({ token: tokenManager.getAccessToken() }),
     autoConnect: false,
     // Deliberately NOT setting `transports: ['websocket']` — CONTRACT.md §4.5

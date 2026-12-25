@@ -116,6 +116,13 @@ async function issueTokenPair(
   return { accessToken, refreshToken, accessTokenExpiresIn: ms(env.jwt.accessExpiresIn) / 1000 };
 }
 
+let dummyPasswordHash: Promise<string> | null = null;
+
+function getDummyPasswordHash(): Promise<string> {
+  dummyPasswordHash ??= bcrypt.hash(randomUUID(), env.bcryptRounds);
+  return dummyPasswordHash;
+}
+
 export async function login(
   email: string,
   password: string,
@@ -128,7 +135,10 @@ export async function login(
   // The `@ai` bot user (utils/constants.ts::AI_BOT_USER_ID) has no
   // real credentials and must never be able to log in — rejected with the
   // same generic message so its existence isn't distinguishable either.
-  if (!user || user.isBot || !(await bcrypt.compare(password, user.passwordHash))) {
+  // Unknown emails are compared against a dummy hash so the response time
+  // doesn't reveal it either.
+  const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? (await getDummyPasswordHash()));
+  if (!user || user.isBot || !passwordMatches) {
     throw new UnauthorizedError('Invalid email or password');
   }
 
@@ -154,8 +164,8 @@ export async function login(
  * Concurrency: the read-check-write sequence below runs inside a DB
  * transaction with a `SELECT ... FOR UPDATE` row lock on the RefreshToken
  * row. Without this, two simultaneous refresh calls with the same token
- * (a realistic race — see CONTRACT.md §4.1's "socket drops every 15min,
- * client reconnects with a refresh" flow) could both read `revokedAt: null`
+ * (a realistic race when a client's socket and REST calls both notice an
+ * expired access token) could both read `revokedAt: null`
  * before either writes, mint two valid child tokens, and never trip reuse
  * detection at all. The lock serializes the second caller behind the first;
  * by the time it re-reads the row, `revokedAt` is already set and it

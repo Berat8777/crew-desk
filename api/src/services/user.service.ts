@@ -5,6 +5,7 @@ import { NotFoundError, ConflictError, BadRequestError, ForbiddenError } from '.
 import { env } from '../config/env';
 import { paginate, PaginationParams } from './pagination.service';
 import { getManagedDepartmentIds } from './authz.service';
+import { disconnectUser } from '../sockets/membership';
 import type { UserRole, UserStatus } from '../utils/constants';
 
 export interface UserDTO {
@@ -112,6 +113,9 @@ export async function adminUpdateUser(
   if (user.isBot) {
     throw new ForbiddenError('The @ai bot user cannot be modified');
   }
+  if (user.role === 'admin' && callerRole !== 'admin') {
+    throw new ForbiddenError('Only an admin can modify an admin account');
+  }
   if (input.departmentId) {
     const department = await Department.findByPk(input.departmentId);
     if (!department) throw new BadRequestError('departmentId does not reference an existing department');
@@ -120,6 +124,7 @@ export async function adminUpdateUser(
   if (input.status !== undefined) user.status = input.status;
   if (input.departmentId !== undefined) user.departmentId = input.departmentId;
   await user.save();
+  if (user.status !== 'active') disconnectUser(user.id);
   return user;
 }
 
@@ -165,4 +170,5 @@ export async function softDeleteUser(id: string): Promise<void> {
     throw new ForbiddenError('The @ai bot user cannot be deleted');
   }
   await user.destroy();
+  disconnectUser(user.id);
 }

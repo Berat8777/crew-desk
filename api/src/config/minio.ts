@@ -12,8 +12,9 @@ import { logger } from '../utils/logger';
  * - `minioInternalClient`: used for all real object operations issued from
  *   this server process (putObject, bucket checks). Talks to MinIO the way
  *   the API itself sees it (localhost, since both run on the same host).
- * - `minioPublicClient`: used ONLY to sign presigned GET URLs. Never used
- *   to actually perform I/O — MINIO_PUBLIC_ENDPOINT may not even be
+ * - `minioPublicClient`: used ONLY to sign presigned GET URLs. It performs no
+ *   I/O as long as `region` is set (without it the SDK asks the server for the
+ *   bucket's region before signing) — MINIO_PUBLIC_ENDPOINT may not even be
  *   reachable from this process (e.g. it's a LAN IP bound to this same
  *   machine, or a hostname only other machines can resolve).
  */
@@ -21,6 +22,7 @@ export const minioInternalClient = new Client({
   endPoint: env.minio.internalEndpoint,
   port: env.minio.internalPort,
   useSSL: env.minio.useSSL,
+  region: env.minio.region,
   accessKey: env.minio.accessKey,
   secretKey: env.minio.secretKey,
 });
@@ -29,6 +31,7 @@ export const minioPublicClient = new Client({
   endPoint: env.minio.publicEndpoint,
   port: env.minio.publicPort,
   useSSL: env.minio.useSSL,
+  region: env.minio.region,
   accessKey: env.minio.accessKey,
   secretKey: env.minio.secretKey,
 });

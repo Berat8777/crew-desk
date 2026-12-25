@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import { Message, User, FileAttachment, File, MessageReaction, ChannelMember } from '../models';
-import { assertChannelMember, assertMessageEditable } from './authz.service';
+import { assertCanAccessFile, assertChannelMember, assertMessageEditable } from './authz.service';
 import { BadRequestError, NotFoundError } from '../utils/errors';
 import { logger } from '../utils/logger';
 import { paginate, PaginationParams } from './pagination.service';
@@ -122,6 +122,17 @@ export async function toMessageDTO(message: InstanceType<typeof Message>, viewer
   };
 }
 
+/** Attaching a file shares it with the whole channel, so the sender must already have access to it. */
+async function assertCanShareFiles(senderId: string, fileIds: string[]): Promise<void> {
+  const sender = await User.findByPk(senderId);
+  if (!sender) throw new NotFoundError('User not found');
+  for (const fileId of new Set(fileIds)) {
+    const file = await File.findByPk(fileId);
+    if (!file) throw new BadRequestError('fileIds references a file that does not exist');
+    await assertCanAccessFile(senderId, sender.role, file);
+  }
+}
+
 /**
  * Single entry point for message creation — called from both the REST
  * `POST /channels/:id/messages` handler and the `message:send` socket
@@ -146,6 +157,10 @@ export async function createMessage(input: {
   if (input.replyToMessageId) {
     const parent = await Message.findOne({ where: { id: input.replyToMessageId, channelId: input.channelId } });
     if (!parent) throw new BadRequestError('replyToMessageId does not reference a message in this channel');
+  }
+
+  if (input.fileIds && input.fileIds.length > 0) {
+    await assertCanShareFiles(input.senderId, input.fileIds);
   }
 
   const message = await Message.create({

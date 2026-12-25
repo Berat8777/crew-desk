@@ -35,7 +35,22 @@ export function aiQueryRateLimit(req: Request, res: Response, next: NextFunction
   next();
 }
 
-/** Strict limiter for /auth/login and /auth/register — brute-force mitigation. */
+/**
+ * Caps login/register attempts per IP regardless of the email, so rotating
+ * emails (password spraying, mass sign-up) doesn't get around the stricter
+ * per-account limiter below.
+ */
+export const authIpRateLimit = rateLimit({
+  windowMs: env.rateLimit.authWindowMs,
+  limit: env.rateLimit.authIpMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) => {
+    sendError(res, 429, 'TOO_MANY_REQUESTS', 'Too many attempts, please try again later');
+  },
+});
+
+/** Strict per-account limiter for the auth endpoints — brute-force mitigation. */
 export const authRateLimit = rateLimit({
   windowMs: env.rateLimit.authWindowMs,
   limit: env.rateLimit.authMax,

@@ -14,7 +14,7 @@ export function createApp(): Express {
   const app = express();
 
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.trustProxyHops);
 
   const allowedOrigins = env.corsOrigin === '*' ? true : env.corsOrigin.split(',').map((o) => o.trim());
 

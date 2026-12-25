@@ -121,6 +121,73 @@ describe('authorization / multi-tenant isolation', () => {
     });
   });
 
+  describe('attaching a file requires access to it', () => {
+    it("a user can't gain access to someone else's file by attaching it to their own message", async () => {
+      const owner = await registerAndLogin(app);
+      const attacker = await registerAndLogin(app);
+
+      const uploadRes = await request(app)
+        .post('/api/v1/files')
+        .set('Authorization', bearer(owner.accessToken))
+        .attach('file', Buffer.from('private notes'), { filename: 'private.txt', contentType: 'text/plain' });
+      const fileId = uploadRes.body.data.id;
+
+      const channelRes = await request(app)
+        .post('/api/v1/channels')
+        .set('Authorization', bearer(attacker.accessToken))
+        .send({ type: 'private', name: `attach-authz-${uniqueEmail('c')}` });
+      const channelId = channelRes.body.data.id;
+
+      const viaMessage = await request(app)
+        .post(`/api/v1/channels/${channelId}/messages`)
+        .set('Authorization', bearer(attacker.accessToken))
+        .send({ body: 'mine now', fileIds: [fileId] });
+      expect(viaMessage.status).toBe(403);
+
+      const ownMessage = await request(app)
+        .post(`/api/v1/channels/${channelId}/messages`)
+        .set('Authorization', bearer(attacker.accessToken))
+        .send({ body: 'no attachment' });
+      const viaAttach = await request(app)
+        .post(`/api/v1/files/${fileId}/attach`)
+        .set('Authorization', bearer(attacker.accessToken))
+        .send({ attachableType: 'message', attachableId: ownMessage.body.data.id });
+      expect(viaAttach.status).toBe(403);
+
+      const download = await request(app)
+        .get(`/api/v1/files/${fileId}`)
+        .set('Authorization', bearer(attacker.accessToken));
+      expect(download.status).toBe(403);
+    });
+
+    it('an unknown file id is a 400, not a 500', async () => {
+      const user = await registerAndLogin(app);
+      const channelRes = await request(app)
+        .post('/api/v1/channels')
+        .set('Authorization', bearer(user.accessToken))
+        .send({ type: 'private', name: `attach-missing-${uniqueEmail('c')}` });
+      const res = await request(app)
+        .post(`/api/v1/channels/${channelRes.body.data.id}/messages`)
+        .set('Authorization', bearer(user.accessToken))
+        .send({ body: 'hi', fileIds: ['00000000-0000-4000-8000-000000000000'] });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('admin accounts', () => {
+    it('hr cannot demote or suspend an admin', async () => {
+      const hr = await loginDemoUser(app, DEMO_USERS.hr);
+      const admin = await loginDemoUser(app, DEMO_USERS.admin);
+      for (const body of [{ role: 'employee' }, { status: 'suspended' }]) {
+        const res = await request(app)
+          .patch(`/api/v1/users/${admin.userId}`)
+          .set('Authorization', bearer(hr.accessToken))
+          .send(body);
+        expect(res.status).toBe(403);
+      }
+    });
+  });
+
   describe('ticket close authorization', () => {
     it('only the assignee or a global admin may close a ticket (403 for everyone else)', async () => {
       const creator = await registerAndLogin(app);

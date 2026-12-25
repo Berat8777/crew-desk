@@ -92,6 +92,9 @@ export async function attachFile(
 ): Promise<InstanceType<typeof FileAttachment>> {
   const file = await File.findByPk(fileId);
   if (!file) throw new NotFoundError('File not found');
+  // Attaching shares the file with everyone who can see the target, so the
+  // caller must already have access to it.
+  await assertCanAccessFile(userId, role, file);
   await assertCanAttachFile(userId, role, attachableType, attachableId);
   return FileAttachment.create({ fileId, attachableType, attachableId });
 }

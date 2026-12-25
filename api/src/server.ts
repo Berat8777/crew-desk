@@ -22,7 +22,7 @@ function warnAboutNetworkConfig(): void {
   }
   if (env.corsOrigin === '*') {
     logger.warn(
-      'CORS_ORIGIN is "*" — fine for a quick local demo, but every origin can call this API and Socket.IO with credentials. ' +
+      'CORS_ORIGIN is "*" — every origin can call this API and Socket.IO. ' +
         'Set it to the actual client origin(s) for anything beyond a single-machine test.',
     );
   }

@@ -25,10 +25,15 @@ process.env.DB_NAME = process.env.TEST_DB_NAME || 'crew_desk_test';
 // express-rate-limit — rate limiting itself is out of scope for this suite.
 process.env.RATE_LIMIT_MAX = '1000000';
 process.env.AUTH_RATE_LIMIT_MAX = '1000000';
+process.env.AUTH_RATE_LIMIT_IP_MAX = '1000000';
 
 // Small upload cap so the "reject oversized upload" test doesn't need to
 // push tens of megabytes through supertest to trip the limit.
 process.env.MAX_UPLOAD_SIZE_MB = '2';
+
+// Only ever used to sign URLs, never contacted: an unreachable host proves that
+// issuing a download link needs no round trip to the public endpoint.
+process.env.MINIO_PUBLIC_ENDPOINT = 'files.crewdesk.test';
 
 // Quiet down pino during the run; flip to 'info'/'debug' locally when
 // diagnosing a failure.

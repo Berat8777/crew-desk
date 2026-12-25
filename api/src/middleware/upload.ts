@@ -8,5 +8,5 @@ import { env } from '../config/env';
  */
 export const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: env.maxUploadSizeMb * 1024 * 1024 },
+  limits: { fileSize: env.maxUploadSizeMb * 1024 * 1024, files: 1, fields: 10 },
 });

@@ -84,7 +84,7 @@ TS tarafında model tanımı: `class User extends Model<InferAttributes<User>, I
 
 ## 4. Socket.IO olay sözleşmesi
 
-**Bağlantı/auth**: `io(url, { auth: { token: accessToken } })` → sunucu `io.use()` middleware'inde aynı `token.service.ts` ile doğrular, `socket.data.user` set eder, geçersizse bağlantıyı reddeder. **Bilinen kısıtlama**: access token 15 dk'da bir dolduğu için soket bu sürede kopar; client'ların token yenileyip yeniden bağlanması gerekir.
+**Bağlantı/auth**: `io(url, { auth: { token: accessToken } })` → sunucu `io.use()` middleware'inde aynı `token.service.ts` ile doğrular, `socket.data.user` set eder, geçersizse bağlantıyı reddeder. Token yalnızca bağlantı kurulurken doğrulanır; kurulmuş bağlantı token süresi dolunca kapanmaz (`CONTRACT.md` §4.1).
 
 **Odalar**: bağlantıda otomatik `user:{userId}` odasına + üye olunan her `channel:{channelId}` odasına katılım.
 
@@ -149,7 +149,7 @@ utils/           Logger, hata sınıfları, sabitler, yanıt zarfı
 4. Soft-delete (`paranoid`) + `User.email` unique index: partial index (`WHERE deleted_at IS NULL`) gerekli, yoksa silinen email'le yeniden kayıt başarısız olur.
 5. Polymorphic `FileAttachment`: DB seviyesinde FK yok, hedef kayıt silinince bağlantı satırı kalır. Erişim kontrolü hedefi yeniden yüklediği için silinmiş bir mesaj üzerinden dosyaya erişilemez (`authz.service.ts::canReadAttachment`).
 6. Tek-process presence/Socket.IO — yatay ölçeklenmez.
-7. Uzun ömürlü soket bağlantısı 15dk'lık access token ile çakışır — client reconnect-with-refresh mantığı yazılmazsa kullanıcılar sessizce "offline" görünür.
+7. Kopan bir soket süresi dolmuş token ile yeniden bağlanamaz; istemciler önce token'ı yeniler (`web/src/socket/connection.ts`).
 
 **Uç durumlar**
 - DM/grup DM kanalı ikilenmesi: aynı anda gelen iki istek aynı kanalı iki kez oluşturabilir; düşük öncelikli, kabul edilen bir risk.

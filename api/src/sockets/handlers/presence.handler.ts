@@ -45,9 +45,8 @@ export function markUserOffline(io: Server, userId: string, socketId: string): v
   sockets.delete(socketId);
   if (sockets.size > 0) return;
 
-  // Grace period: a client that reconnects (e.g. after refreshing its
-  // 15-minute access token) within
-  // this window never visibly flickers to "offline".
+  // Grace period: a client that reconnects within this window (e.g. after
+  // refreshing its access token) never visibly flickers to "offline".
   const timer = setTimeout(() => {
     void (async () => {
       const stillEmpty = (onlineSockets.get(userId)?.size ?? 0) === 0;

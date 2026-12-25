@@ -7,7 +7,7 @@ import { env } from '../config/env';
  * unknown object keys. Keep this list in sync with any new field that
  * carries a credential/secret/token.
  */
-const REDACT_PATHS = [
+export const REDACT_PATHS = [
   'password',
   'passwordHash',
   'newPassword',
@@ -26,6 +26,12 @@ const REDACT_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'res.headers["set-cookie"]',
+  // Sequelize errors carry the failed statement and its bound values, which
+  // can include password hashes and message text.
+  'err.sql',
+  'err.parameters',
+  'err.parent',
+  'err.original',
 ];
 
 export const logger = pino({

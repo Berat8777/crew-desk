@@ -4,6 +4,8 @@ import { env } from '../config/env';
 import { UnauthorizedError } from '../utils/errors';
 import type { JwtAccessPayload, JwtRefreshPayload } from '../types';
 
+const JWT_ALGORITHM = 'HS256';
+
 /**
  * JWT sign/verify — the single source of truth used by both the REST
  * `authenticate` middleware and the Socket.IO auth middleware, so the two surfaces can never drift on token semantics.
@@ -11,19 +13,21 @@ import type { JwtAccessPayload, JwtRefreshPayload } from '../types';
 
 export function signAccessToken(payload: JwtAccessPayload): string {
   return jwt.sign(payload, env.jwt.accessSecret, {
+    algorithm: JWT_ALGORITHM,
     expiresIn: env.jwt.accessExpiresIn as jwt.SignOptions['expiresIn'],
   });
 }
 
 export function signRefreshToken(payload: JwtRefreshPayload): string {
   return jwt.sign(payload, env.jwt.refreshSecret, {
+    algorithm: JWT_ALGORITHM,
     expiresIn: env.jwt.refreshExpiresIn as jwt.SignOptions['expiresIn'],
   });
 }
 
 export function verifyAccessToken(token: string): JwtAccessPayload {
   try {
-    const decoded = jwt.verify(token, env.jwt.accessSecret) as JwtPayload;
+    const decoded = jwt.verify(token, env.jwt.accessSecret, { algorithms: [JWT_ALGORITHM] }) as JwtPayload;
     if (typeof decoded.sub !== 'string' || typeof decoded.role !== 'string' || typeof decoded.orgId !== 'string') {
       throw new UnauthorizedError('Malformed access token payload');
     }
@@ -35,7 +39,7 @@ export function verifyAccessToken(token: string): JwtAccessPayload {
 
 export function verifyRefreshToken(token: string): JwtRefreshPayload {
   try {
-    const decoded = jwt.verify(token, env.jwt.refreshSecret) as JwtPayload;
+    const decoded = jwt.verify(token, env.jwt.refreshSecret, { algorithms: [JWT_ALGORITHM] }) as JwtPayload;
     if (
       typeof decoded.sub !== 'string' ||
       typeof decoded.familyId !== 'string' ||

@@ -190,7 +190,7 @@ Aksi belirtilmedikçe hepsi `Authorization: Bearer <accessToken>` gerektirir ve
 | PATCH | `/users/me` | herkes (kendi) | `{firstName?, lastName?, avatarFileId?}` |
 | POST | `/users/me/change-password` | herkes (kendi) | `{currentPassword, newPassword}` |
 | POST | `/users` | `admin`,`hr` | `{email, password, firstName, lastName, role?, departmentId?}` |
-| PATCH | `/users/:id` | `admin`,`hr` | `{role?, status?, departmentId?}` |
+| PATCH | `/users/:id` | `admin`,`hr` (admin hesaplarını yalnızca `admin`) | `{role?, status?, departmentId?}` |
 | DELETE | `/users/:id` | `admin` | Soft delete (`paranoid`) |
 
 Kullanıcı DTO'sunda `passwordHash` **hiçbir zaman** dönmez (model `defaultScope`
@@ -545,10 +545,13 @@ const socket = io('http://<host>:3000', { auth: { token: accessToken } });
 
 - Sunucu `io.use()` middleware'inde `token.service.ts::verifyAccessToken()` ile
   doğrular; geçersiz/eksikse bağlantı reddedilir (`connect_error`).
-- **Bilinen kısıtlama (tasarım gereği)**: access token 15
-  dakikada bir dolar, socket bu noktada kopar. Client'lar refresh token ile
-  yeni access token alıp **yeniden bağlanmalı** (otomatik reconnect + token
-  yenileme mantığı client tarafında).
+- Token yalnızca bağlantı kurulurken doğrulanır. Süresi dolmuş bir token ile
+  yeniden bağlanma reddedilir; client'lar bu durumda refresh token ile yeni
+  access token alıp **yeniden bağlanmalı**.
+- **Bilinen kısıtlama**: kurulmuş bir bağlantı token süresi dolunca kapanmaz.
+  Kullanıcı askıya alınır ya da silinirse sunucu bağlantılarını kapatır, kanaldan
+  çıkarılırsa ilgili odadan çıkarır; rol değişikliği ise ancak yeniden
+  bağlanınca geçerli olur.
 - Bağlantıda otomatik katılınan odalar: `user:{userId}` + o an üye olunan
   **her** `channel:{channelId}`.
 
@@ -647,6 +650,7 @@ negotiation'ı (`polling` → `websocket` upgrade) kullanmalı.
   - `meeting` → katılımcı mı?
   - `ticket` → **kısıtlama yok** (ticket görünürlüğü zaten global)
   - `user_avatar` → **kısıtlama yok** (org-wide görünür)
+- Bir dosyayı bir kayda bağlamak için de o dosyaya erişim gerekir (yoksa `403`).
 - Hiçbir attachment yoksa (henüz hiçbir yere bağlanmamış "yetim" dosya) →
   sadece uploader/admin görebilir.
 
@@ -673,7 +677,9 @@ kendi makinelerini işaret eder).
   ayarlar).
 - Rate limit: genel `/api/v1/*` → `RATE_LIMIT_MAX` istek / `RATE_LIMIT_WINDOW_MS`
   (varsayılan 300/dk); `/auth/login`,`/auth/register`,`/auth/refresh` →
-  `AUTH_RATE_LIMIT_MAX` (varsayılan 10/dk), IP+email bileşik anahtarla.
+  `AUTH_RATE_LIMIT_MAX` (varsayılan 10/dk), IP+email bileşik anahtarla. Login ve register
+  ayrıca IP başına `AUTH_RATE_LIMIT_IP_MAX` (varsayılan 60/dk) ile sınırlıdır.
+  `X-Forwarded-For` yalnızca `TRUST_PROXY_HOPS` > 0 ise dikkate alınır.
   `/health` rate-limitsiz.
 
 ---
@@ -697,7 +703,8 @@ kendi makinelerini işaret eder).
 
 ## 8. Demo hesapları (seeder)
 
-Tüm demo kullanıcılar şifre: **`Password123!`**
+Tüm demo kullanıcıların şifresi `DEMO_USER_PASSWORD` değişkeninden gelir. Seeder
+`NODE_ENV=production` iken çalışmaz.
 
 | email | rol | departman |
 |---|---|---|

@@ -53,7 +53,14 @@ const jwtRefreshSecret = required('JWT_REFRESH_SECRET');
 if (jwtAccessSecret === jwtRefreshSecret) {
   throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be different values');
 }
+const corsOrigin = optional('CORS_ORIGIN', 'http://localhost:5173');
 if (nodeEnv === 'production') {
+  if (corsOrigin === '*') {
+    throw new Error('CORS_ORIGIN must list explicit origins in production');
+  }
+  if ([jwtAccessSecret, jwtRefreshSecret].some((secret) => secret.startsWith('change-me'))) {
+    throw new Error('JWT secrets still have their .env.example placeholder values');
+  }
   if (jwtAccessSecret.length < 32) {
     throw new Error('JWT_ACCESS_SECRET must be at least 32 characters in production');
   }
@@ -67,7 +74,10 @@ export const env = {
   isProduction: nodeEnv === 'production',
   isTest: nodeEnv === 'test',
   port: optionalInt('PORT', 3000),
-  corsOrigin: optional('CORS_ORIGIN', '*'),
+  corsOrigin,
+  // Number of reverse proxies in front of the API. With 0, X-Forwarded-For is
+  // ignored, so clients can't forge an IP to get around the rate limits.
+  trustProxyHops: optionalInt('TRUST_PROXY_HOPS', 0),
 
   db: {
     host: required('DB_HOST'),
@@ -92,6 +102,7 @@ export const env = {
     max: optionalInt('RATE_LIMIT_MAX', 300),
     authWindowMs: optionalInt('AUTH_RATE_LIMIT_WINDOW_MS', 60_000),
     authMax: optionalInt('AUTH_RATE_LIMIT_MAX', 10),
+    authIpMax: optionalInt('AUTH_RATE_LIMIT_IP_MAX', 60),
   },
 
   minio: {
@@ -100,6 +111,7 @@ export const env = {
     publicEndpoint: required('MINIO_PUBLIC_ENDPOINT'),
     publicPort: requiredInt('MINIO_PUBLIC_PORT'),
     useSSL: optionalBool('MINIO_USE_SSL', false),
+    region: optional('MINIO_REGION', 'us-east-1'),
     accessKey: required('MINIO_ACCESS_KEY'),
     secretKey: required('MINIO_SECRET_KEY'),
     bucket: required('MINIO_BUCKET'),

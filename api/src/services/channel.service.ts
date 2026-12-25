@@ -4,6 +4,7 @@ import { getDefaultOrganizationId } from './auth.service';
 import { assertChannelAdmin, assertChannelMember } from './authz.service';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 import { paginate, PaginationParams } from './pagination.service';
+import { leaveChannelRoom } from '../sockets/membership';
 import type { ChannelType } from '../utils/constants';
 
 export interface ChannelListItemDTO extends Record<string, unknown> {
@@ -204,6 +205,7 @@ export async function joinChannel(userId: string, channelId: string): Promise<In
 export async function leaveChannel(userId: string, channelId: string): Promise<void> {
   const membership = await assertChannelMember(userId, channelId);
   await membership.destroy();
+  leaveChannelRoom(userId, channelId);
 }
 
 export async function addMember(
@@ -230,6 +232,7 @@ export async function removeMember(
   const membership = await ChannelMember.findOne({ where: { channelId, userId: targetUserId } });
   if (!membership) throw new NotFoundError('That user is not a member of this channel');
   await membership.destroy();
+  leaveChannelRoom(targetUserId, channelId);
 }
 
 export async function archiveChannel(actorId: string, actorRole: string, channelId: string): Promise<InstanceType<typeof Channel>> {
