@@ -6,8 +6,7 @@ import { logger } from '../utils/logger';
  * All real object I/O goes through `minioInternalClient` (the endpoint this
  * server process can actually reach). Presigned URLs are signed with
  * `minioPublicClient` so the URL host is one an external client can reach
- * too — see architecture doc §5 and config/minio.ts for why these are two
- * separate client instances.
+ * too — see config/minio.ts for why these are two separate clients.
  */
 
 export function buildStorageKey(userId: string, fileId: string, originalName: string): string {

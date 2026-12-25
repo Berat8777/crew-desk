@@ -22,22 +22,9 @@ export function parseDateOnly(dateStr: string): Date {
   return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
 }
 
-/** Formats a UTC-midnight Date back to 'YYYY-MM-DD'. */
-export function formatDateOnly(date: Date): string {
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
-
 /** `a` compared to `b`: negative if a<b, 0 if equal, positive if a>b. Pure string compare works for 'YYYY-MM-DD'. */
 export function compareDateOnly(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
-}
-
-/** True if [aStart,aEnd] and [bStart,bEnd] (inclusive, 'YYYY-MM-DD') share at least one day. */
-export function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
-  return compareDateOnly(aStart, bEnd) <= 0 && compareDateOnly(bStart, aEnd) <= 0;
 }
 
 /** Mon-Fri inclusive count between two 'YYYY-MM-DD' dates (inclusive on both ends). No holiday calendar (out of scope). */

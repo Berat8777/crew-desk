@@ -79,9 +79,7 @@ function mimeTypeFor(filePath: string): string {
 /**
  * Serves the built `web/dist` under a custom `app://crew-desk/...` origin.
  * `createWebHistory` (web/src/router/index.ts) needs a real origin with
- * path-based routing to work at all — a bare `file://` load breaks it, and
- * switching the router to hash history was explicitly ruled out (that's a
- * shared, already-reviewed file used by the web deployment too). Any path
+ * path-based routing to work at all — a bare `file://` load breaks it. Any path
  * that doesn't resolve to a real file on disk (e.g. `/chat/<channelId>`,
  * a client-side route) falls back to `index.html` so vue-router's own
  * client-side matching takes over, exactly like an SPA fallback on a real
@@ -177,7 +175,7 @@ function createWindow(): BrowserWindow {
   win.on('unmaximize', schedulePersist);
 
   // Minimize hides to tray instead of leaving a minimized taskbar entry —
-  // the tray icon is the app's "minimized" affordance per the plan.
+  // the tray icon is the app's "minimized" affordance.
   // BrowserWindow's `minimize` event fires *after* the OS has already
   // minimized the window (it isn't cancelable, unlike `close` below), so
   // this just immediately follows up with `hide()` rather than preventing
@@ -187,8 +185,7 @@ function createWindow(): BrowserWindow {
   });
 
   // Close also hides to tray (never quits) unless we're actually quitting
-  // (tray "Quit" / OS shutdown), matching the plan's "closing... hide to
-  // tray (not quit)".
+  // (tray "Quit" / OS shutdown).
   win.on('close', (event) => {
     if (isQuitting) {
       if (!win.isDestroyed()) persistCurrentWindowState(win);

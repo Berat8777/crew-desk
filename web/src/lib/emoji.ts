@@ -1,6 +1,6 @@
 /**
  * Curated fixed grid of common reaction emoji — deliberately not backed by a
- * third-party emoji picker library (task brief: overkill for this scope).
+ * third-party emoji picker library.
  */
 export const CURATED_EMOJI: string[] = [
   '👍', '👎', '❤️', '😂', '😮', '😢', '🙏', '🔥',

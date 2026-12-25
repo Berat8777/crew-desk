@@ -1,6 +1,6 @@
 # @crewdesk/design-system
 
-Standalone, presentational Vue 3 component and design-token library for CrewDesk. Consumed by the chat SPA (`web/`) and, later, the Electron wrapper and ERP dashboards.
+Standalone, presentational Vue 3 component and design-token library for CrewDesk. Used by `web/`, which the Electron app also loads.
 
 **This package is presentational-only.** Components import zero of: `pinia`, `vue-router`, any API/HTTP client, or any socket client. No app state, no navigation, no network — everything a component needs comes in via props/slots/emits. That's what lets unrelated apps reuse the same components without dragging chat-specific concerns along. Don't add a dependency here that breaks that rule.
 
@@ -28,7 +28,7 @@ Both `web/` and `packages/*` are npm workspaces (see the root `package.json`), s
 Two tiers, both defined as CSS custom properties in `src/styles/tokens/`:
 
 - **Tier 1 — primitives** (`primitives.css`): raw scale values (`--ph-palette-slate-500`, `--ph-space-4`, `--ph-radius-md`, ...). Never reference these directly outside of this file.
-- **Tier 2 — semantic** (`semantic.css`): the tokens components actually consume (`--ph-color-text-default`, `--ph-color-accent`, `--ph-color-border-subtle`, ...). Each maps to a tier-1 primitive. This indirection is what lets the whole app re-theme at runtime — flipping `<html data-theme="dark">` (or matching the OS `prefers-color-scheme`) swaps every semantic token's value with no rebuild, which the future Electron OS-theme-follow feature depends on.
+- **Tier 2 — semantic** (`semantic.css`): the tokens components actually consume (`--ph-color-text-default`, `--ph-color-accent`, `--ph-color-border-subtle`, ...). Each maps to a tier-1 primitive. This indirection is what lets the whole app re-theme at runtime — flipping `<html data-theme="dark">` (or matching the OS `prefers-color-scheme`) swaps every semantic token's value with no rebuild.
 
 **Rule: component `<style scoped>` blocks reference `var(--ph-color-*)` (and other tier-2 tokens) only — never a hardcoded hex value, and never a tier-1 primitive directly.** If a component needs a color semantic.css doesn't have yet, add the semantic token (mapped to an existing or new primitive) rather than reaching past it.
 
@@ -59,7 +59,7 @@ src/
 
 ## Kanban board + calendar/table primitives
 
-Five components added for the Kanban board + HR calendar feature. Same rules as everything else here: presentational only, no pinia/router/HTTP/socket imports, consumer owns real state.
+Same rules as everything else here: presentational only, no pinia/router/HTTP/socket imports, consumer owns real state.
 
 ### `PhBoard` / `PhBoardColumn` / `PhBoardCard`
 
@@ -122,4 +122,4 @@ Horizontal progress bar. Props: `value: number`, `max?: number` (default `100`),
 npm run typecheck -w @crewdesk/design-system
 ```
 
-Runs `vue-tsc --noEmit`. There's no build step or bundler here yet — consumers import `.ts`/`.vue` source directly — so this is the correctness bar until `web/` exists to smoke-test against.
+Runs `vue-tsc --noEmit`. There is no build step: consumers import the `.ts`/`.vue` source directly.

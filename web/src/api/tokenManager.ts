@@ -4,8 +4,7 @@ import { ApiError } from './errors';
 /**
  * Owns the auth session in localStorage and every refresh-token flow.
  *
- * Framework-agnostic on purpose (no vue/pinia import — see project rules
- * "hard rule"): this must be a true module-scoped singleton, independent of
+ * Framework-agnostic on purpose (no vue/pinia import): this must be a true module-scoped singleton, independent of
  * Pinia store lifecycle / HMR, because the in-tab single-flight guard below
  * only works if there is exactly one instance of it per tab.
  *
@@ -23,7 +22,7 @@ import { ApiError } from './errors';
 
 const STORAGE_KEY = 'crewdesk.auth';
 const LOCK_NAME = 'ph-token-refresh';
-/** Implementer's choice, not mandated by CONTRACT.md: refresh ~60s before the access token actually expires. */
+/** Refresh ~60s before the access token actually expires. */
 const PROACTIVE_REFRESH_BUFFER_MS = 60_000;
 
 export interface StoredAuth {
@@ -91,10 +90,6 @@ export function getRefreshToken(): string | null {
 
 export function getUser(): UserDTO | null {
   return readStorage()?.user ?? null;
-}
-
-export function getAccessTokenExpiresAt(): number | null {
-  return readStorage()?.accessTokenExpiresAt ?? null;
 }
 
 export function isAuthenticated(): boolean {

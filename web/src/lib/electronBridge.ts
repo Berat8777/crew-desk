@@ -11,14 +11,12 @@ import type { NotificationDTO } from '../api/types';
  * `contextBridge`). Absent entirely in a plain browser tab — every call
  * below is guarded by `isElectron()` so this file is a no-op there.
  *
- * This is the one addition the desktop wrapper makes to `web/` itself (per
- * the wrapper's own instructions: everything else lives under `desktop/`).
- * It has to live here rather than purely in `desktop/` because native
+ * This is the one addition the desktop wrapper makes to `web/` itself. It
+ * has to live here rather than purely in `desktop/` because native
  * notification click -> "navigate to the right screen" has to reuse the
  * app's own Vue Router + Pinia stores (SearchPanel.vue's
  * `searchStore.requestScrollTo` + `router.push` pattern), which only the
- * renderer has access to — the plan explicitly calls for routing to happen
- * here, not from the main process.
+ * renderer has access to.
  */
 
 export interface NotificationNavigateTarget {

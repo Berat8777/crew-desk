@@ -14,7 +14,7 @@ import { isApiError } from '../../../../api/errors';
 
 /** Client-side pre-check only, referencing CONTRACT.md §7's `MAX_UPLOAD_SIZE_MB` default (25MB) — the server enforces the real limit. */
 const MAX_UPLOAD_SIZE_BYTES = 25 * 1024 * 1024;
-/** "at most once per 3s while actively typing" — task brief. */
+/** `typing:start` is sent at most once per this interval while typing. */
 const TYPING_THROTTLE_MS = 3_000;
 
 const props = withDefaults(

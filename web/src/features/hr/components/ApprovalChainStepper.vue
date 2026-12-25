@@ -2,7 +2,7 @@
 /**
  * Visualizes `pending -> manager_approved -> approved` (CONTRACT.md §3.8).
  *
- * KNOWN LIMITATION (verified against the actual backend, not assumed): no
+ * KNOWN LIMITATION: no
  * REST endpoint currently exposes the `leave_request_reviews` audit trail
  * that would let this render a full "who/when" per stage. The
  * `LeaveRequest` model DOES have a `reviews` association
@@ -18,9 +18,9 @@
  * client-side at all — only the final (hr) decision is. This component
  * renders what's actually available: stage completion inferred from
  * `status`, with reviewer detail attached only to the step the
- * denormalized fields actually describe. See this pass's HANDOFF for the
- * recommended backend follow-up (expose the audit trail, or at minimum a
- * `stage` field alongside `reviewedById`).
+ * denormalized fields actually describe. Fixing it needs the
+ * API to expose the audit trail, or at least a `stage` field alongside
+ * `reviewedById`.
  */
 import { computed } from 'vue';
 import { PhIcon } from '@crewdesk/design-system';

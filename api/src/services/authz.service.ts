@@ -38,7 +38,7 @@ export function assertMessageEditable(senderId: string, userId: string, role: Us
   throw new ForbiddenError('Only the sender or an admin can edit/delete this message');
 }
 
-/** Ticket close: assignee or global admin only (architecture doc §3). */
+/** Ticket close: assignee or global admin only. */
 export async function assertCanCloseTicket(ticketId: string, userId: string, role: UserRole): Promise<void> {
   if (role === 'admin') return;
   const ticket = await Ticket.findByPk(ticketId);
@@ -79,8 +79,7 @@ export async function getManagedDepartmentIds(userId: string): Promise<string[]>
 
 /**
  * Leave balance visibility (`GET /leave-requests/balance?userId=`): self,
- * hr/admin, or the manager of the target user's department (architecture
- * doc §1 "Balance"). Reuses the same manager-relationship check the review
+ * hr/admin, or the manager of the target user's department. Reuses the same manager-relationship check the review
  * flow uses rather than a role check, since "manager" isn't a role.
  */
 export async function assertCanViewLeaveBalance(callerId: string, role: UserRole, targetUserId: string): Promise<void> {

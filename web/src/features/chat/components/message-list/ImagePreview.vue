@@ -9,8 +9,7 @@ import type { MessageAttachmentDTO } from '../../../../api/types';
  * Fixed-size box (default 320x240, `object-fit: contain`) regardless of
  * loading/loaded/failed state — the file DTO carries no width/height, so
  * this is the only way to keep MessageList's scroll position from jumping
- * when an image finishes loading (task brief: "a real constraint, not a
- * nice-to-have"). `thumbWidth`/`thumbHeight` let callers outside the message
+ * when an image finishes loading. `thumbWidth`/`thumbHeight` let callers outside the message
  * list (e.g. the channel-info panel's Media grid) reuse this same
  * thumbnail+zoomable-lightbox widget at a smaller grid-cell size.
  */
@@ -169,7 +168,7 @@ function onLightboxPointerUp(event: PointerEvent): void {
 
 /**
  * Explicit "save this file" affordance, separate from the image click
- * itself (task brief — clicking the image must open a preview, not
+ * itself (clicking the image opens a preview, not a
  * download). The presigned URL the server hands back for the non-thumbnail
  * variant always carries `Content-Disposition: attachment`
  * (storage.service.ts's `getPresignedDownloadUrl` call always passes

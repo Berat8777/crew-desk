@@ -4,9 +4,8 @@ import { ref } from 'vue';
 /**
  * Generic drag-drop wrapper — `display: contents` so it never interferes
  * with the flex layout of whatever it wraps (AppShell.vue uses this around
- * BOTH the sidebar and main named router-views, per the task brief: "drag-
- * and-drop anywhere in the chat area should work", not just over the
- * composer's own textarea).
+ * BOTH the sidebar and main named router-views, so a drop works anywhere in
+ * the chat area, not just over the composer's own textarea).
  */
 const emit = defineEmits<{ dropFiles: [files: File[]] }>();
 

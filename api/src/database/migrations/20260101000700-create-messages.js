@@ -59,7 +59,7 @@ module.exports = {
       },
     });
 
-    // Keyset/cursor pagination for message history (architecture doc §1.5)
+    // Keyset/cursor pagination for message history
     // scans "give me messages in this channel before id X" — this composite
     // index is what makes that cheap.
     await queryInterface.addIndex('messages', ['channel_id', 'created_at']);

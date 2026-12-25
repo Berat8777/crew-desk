@@ -4,7 +4,7 @@ import { logger } from '../../../utils/logger';
 import type { GenerationInput, GenerationProvider } from './types';
 // `@google/genai` is ESM-only — same dynamic-import requirement as
 // `@huggingface/transformers` (see embedding.service.ts) and
-// `file-type` v22 (CONTRACT.md §9.2): a static `import` here fails to
+// `file-type` v22 (CONTRACT.md §9.1): a static `import` here fails to
 // compile under this project's CommonJS module setting.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type GoogleGenAIClient = any;

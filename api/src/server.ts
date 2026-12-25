@@ -8,11 +8,11 @@ import { logger } from './utils/logger';
 
 /**
  * Non-fatal sanity checks for the two config mistakes most likely to
- * silently break a distributed demo (architecture doc §7, risk #1 and #4):
+ * silently break a multi-machine setup (docs/architecture.md §7):
  * a MinIO public endpoint that only resolves on this machine, and a CORS
  * origin that was never pointed at the actual client host.
  */
-function warnAboutDemoDayConfig(): void {
+function warnAboutNetworkConfig(): void {
   if (['localhost', '127.0.0.1', '::1'].includes(env.minio.publicEndpoint)) {
     logger.warn(
       { minioPublicEndpoint: env.minio.publicEndpoint },
@@ -29,7 +29,7 @@ function warnAboutDemoDayConfig(): void {
 }
 
 async function bootstrap(): Promise<void> {
-  warnAboutDemoDayConfig();
+  warnAboutNetworkConfig();
 
   await assertDatabaseConnection();
   logger.info('Database connection OK');

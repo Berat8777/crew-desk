@@ -176,8 +176,7 @@ async function addMember(user: UserDTO): Promise<void> {
  * (same server rule as add). The viewer's own row never renders this
  * control (see template) — self-removal from a channel goes through
  * "leave channel" (`POST /channels/:id/leave`), not this admin-only
- * removal action; there is no "leave channel" UI affordance wired up
- * anywhere yet (a pre-existing gap, out of scope here).
+ * removal action; the UI has no "leave channel" control yet.
  */
 async function removeMember(userId: string): Promise<void> {
   removingUserId.value = userId;

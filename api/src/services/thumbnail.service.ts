@@ -6,7 +6,7 @@ export function isImageMimeType(mimeType: string): boolean {
   return mimeType.startsWith('image/');
 }
 
-/** Synchronous (within the request) 256x256 webp thumbnail — architecture doc §5 step 1. */
+/** Synchronous (within the request) 256x256 webp thumbnail. */
 export async function generateThumbnail(buffer: Buffer): Promise<Buffer> {
   return sharp(buffer)
     .resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, { fit: 'cover' })

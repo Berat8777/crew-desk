@@ -1,13 +1,8 @@
 # CrewDesk API — CONTRACT.md
 
-> Bu dosya Modül 1'in (Çekirdek API & Gerçek Zamanlı Altyapı) **kodla senkron tek
-> doğruluk kaynağıdır**. Diğer 6 modül (Web, Electron, Mobil, vs.) entegrasyon
-> için bu dosyaya bakmalı — `docs/module1-architecture.md` tasarım gerekçesini
-> anlatır, bu dosya ise **gerçekte ne çalıştığını** anlatır. İkisi çelişirse bu
-> dosya geçerlidir.
->
-> Son güncelleme: Modül 1 implementasyonu tamamlandığında, uçtan uca doğrulandı
-> (bkz. sonundaki "Doğrulama durumu" bölümü).
+> REST ve Socket.IO sözleşmesi. Web, masaüstü ve mobil istemciler bu dosyayı
+> esas alır. Tasarım gerekçeleri [`docs/architecture.md`](docs/architecture.md)
+> dosyasında; ikisi çelişirse bu dosya geçerlidir.
 
 ---
 
@@ -47,9 +42,9 @@ Hatalı:
 | `UPLOAD_LIMIT_FILE_SIZE` | 413 | Multer boyut limiti aşıldı |
 | `UPLOAD_*` | 400 | Diğer multer hataları |
 | `INTERNAL_ERROR` | 500 | Beklenmeyen hata |
-| `AI_UNAVAILABLE` | 503 | AI asistanı için hiçbir generation provider kullanılamıyor (Modül 7, bkz §3.12) |
+| `AI_UNAVAILABLE` | 503 | AI asistanı için hiçbir generation provider kullanılamıyor (bkz §3.12) |
 | `AI_NOT_INDEXED` | 409 | Aktif bir AI index run yok — retrieval/generation çalıştırılamaz |
-| `AI_UPSTREAM_ERROR` | 502 | Claude API çağrısı hata döndü |
+| `AI_UPSTREAM_ERROR` | 502 | Sağlayıcı (Claude/Gemini) çağrısı hata döndü |
 
 ---
 
@@ -71,17 +66,17 @@ Hatalı:
 | Refresh | **7 gün** | `JWT_REFRESH_SECRET` | `{ sub: userId, familyId, jti, iat, exp }` |
 
 `jti` = DB'deki `RefreshToken.id`. Access token payload'ındaki `orgId`, tek seed
-edilmiş `Organization` satırının id'sidir (multi-org yok, bkz. mimari doc §0).
+edilmiş `Organization` satırının id'sidir (multi-org yok).
 
 ### 1.2 Saklama yeri
 
 Access + refresh token'lar **response body'de JSON** olarak dönülür — httpOnly
 cookie **kullanılmıyor**. Sebep: web/Electron/mobil aynı sözleşmeyi paylaşsın
-diye (mimari doc §1.3). Client'lar token'ları kendi güvenli storage'ında
+diye (mimari belgesi §1.3). Client'lar token'ları kendi güvenli storage'ında
 tutmaktan sorumlu (web: memory/localStorage, Electron: keytar/electron-store,
 mobil: SecureStore).
 
-### 1.3 Refresh rotation + reuse detection (doğrulandı, çalışıyor)
+### 1.3 Refresh rotation + reuse detection
 
 Her `POST /auth/refresh` çağrısı **tek kullanımlıktır**:
 
@@ -95,22 +90,16 @@ Her `POST /auth/refresh` çağrısı **tek kullanımlıktır**:
   geneli değil) — bilinçli bir tasarım: logout kötüye kullanım sinyali
   değildir, tek oturumu kapatır.
 
-Bu davranış e2e test edildi: refresh → reuse dene → 401 + family'deki YENİ
-token da artık reddediliyor (doğrulama detayları için implementer HANDOFF'una
-bakın).
-
 **Eşzamanlılık garantisi**: `refresh()` DB transaction'ı içinde
 `SELECT ... FOR UPDATE` row lock kullanıyor, bu yüzden aynı refresh token ile
 **eşzamanlı** (paralel) birden fazla `POST /auth/refresh` çağrısı da güvenli —
 sadece biri kazanır, kaybedenler reuse-detected'a düşer. **Ama dikkat**:
 kaybedenler "reuse" olarak yorumlandığı için **kazananın yeni token'ı da
-dahil tüm family iptal edilir** (canlı test edildi: 5 eşzamanlı istekten 1'i
-200 döndü, kazananın yeni refresh token'ı bile hemen ardından denendiğinde
-401 "revoked" döndü). Bu kasıtlı ve güvenli bir davranış (şüpheli durumda
+dahil tüm family iptal edilir**. Bu kasıtlı ve güvenli bir davranış (şüpheli durumda
 oturumu kapat), ama şu sonucu doğuruyor: **client'lar aynı anda birden fazla
 refresh çağrısı başlatmamalı** — tek bir "in-flight refresh" promise/mutex
 paylaşılmalı (örn. zaten bir refresh sürüyorsa yeni çağrılar onun sonucunu
-beklesin, yeni bir istek atmasın). Bu, Modül 2/3/4'ün auth client katmanının
+beklesin, yeni bir istek atmasın). Bu, tüm istemcilerin auth katmanının
 uyması gereken bir kural; özellikle §4.1'deki "socket kopunca reconnect+
 refresh" akışında birden fazla bileşen aynı anda refresh tetiklemesin diye.
 
@@ -207,7 +196,7 @@ Aksi belirtilmedikçe hepsi `Authorization: Bearer <accessToken>` gerektirir ve
 Kullanıcı DTO'sunda `passwordHash` **hiçbir zaman** dönmez (model `defaultScope`
 ile hariç tutuluyor).
 
-**`managedDepartmentIds: string[]`** (Modül 5) — `user.id`'nin `Department.managerId`
+**`managedDepartmentIds: string[]`** — `user.id`'nin `Department.managerId`
 olduğu departmanların id listesi. Sadece `POST /auth/register`, `POST /auth/login`
 ve `GET /auth/me` yanıtlarındaki `user` nesnesinde doldurulur
 (`user.service.ts::toUserDTOWithManagement()`); `GET /users`, `GET /users/:id`
@@ -226,7 +215,7 @@ görünümünü gösterip göstermeyeceğine karar verir.
 | PATCH | `/departments/:id` | `admin`,`hr` — body `{name?, managerId?}` |
 | DELETE | `/departments/:id` | `admin` |
 
-**`managerId`** (Modül 5, nullable, FK → `users.id`): departman yöneticisi bir
+**`managerId`** (nullable, FK → `users.id`): departman yöneticisi bir
 **ilişki**dir, bir rol değil — `USER_ROLES`'a `manager` diye bir değer
 eklenmedi, roller düz kalmaya devam ediyor (§1.4). `managerId` şu an sadece
 leave-request onay zincirinin 1. aşamasını çözmek için kullanılıyor (bkz
@@ -237,7 +226,7 @@ leave-request onay zincirinin 1. aşamasını çözmek için kullanılıyor (bkz
 
 | Method | Path | Auth/Rol | Not |
 |---|---|---|---|
-| GET | `/channels` | herkes | Sadece **kendi üye olduğu** kanallar; `?type=public\|private\|dm`. DTO'da her kanala `unreadCount`, `lastReadMessageId`, `lastMessage` eklendi — bkz aşağı |
+| GET | `/channels` | herkes | Sadece **kendi üye olduğu** kanallar; `?type=public\|private\|dm`. DTO'da her kanala `unreadCount`, `lastReadMessageId`, `lastMessage` bulunur — bkz aşağı |
 | POST | `/channels` | herkes | `{type, name?, departmentId?, memberIds?}`. `type≠dm` ise `name` zorunlu. Oluşturan otomatik `channelRole:admin` üye olur. Grup DM: `type:'dm'` + 2'den fazla `memberIds` |
 | POST | `/channels/dm` | herkes | `{userIds: [...]}` — **get-or-create**. Çağıran + `userIds` tam olarak aynı üye setine sahip bir DM kanalı zaten varsa onu döner (`200`), yoksa oluşturur (`201`). Bkz aşağı |
 | GET | `/channels/:channelId` | üye | 403 üye değilse |
@@ -263,10 +252,9 @@ Bu üç alan, sayfadaki **tüm kanallar için tek bir ek sorgu** ile hesaplanıy
 kanalın "okunmamış" eşiği farklı bir `lastReadMessageId`'ye bağlı ve
 `pagination.service.ts::paginate()` bunu ifade edemiyor.
 
-**Not**: DM kanal de-duplication artık `POST /channels/dm` üzerinden
+**Not**: DM kanal de-duplication `POST /channels/dm` üzerinden
 routed — `channel.service.ts::findExistingDmChannel()` bu endpoint'in
-içinde çağrılıyor. Yine de **race condition riski tam çözülmedi** (mimari
-doc §7'de kabul edilmiş): eşzamanlı iki `POST /channels/dm` çağrısı
+içinde çağrılıyor. Yine de **race condition riski tam çözülmedi**: eşzamanlı iki `POST /channels/dm` çağrısı
 teorik olarak iki ayrı DM kanalı oluşturabilir (unique constraint yok);
 pratikte düşük olasılıklı.
 
@@ -274,7 +262,7 @@ pratikte düşük olasılıklı.
 
 | Method | Path | Auth | Not |
 |---|---|---|---|
-| GET | `/channels/:channelId/messages` | üye | Cursor pagination, bkz §2.2. **Sadece üst-seviye mesajlar** — `replyToMessageId IS NOT NULL` olan thread yanıtları artık bu listede yok, bkz "Threads" altında |
+| GET | `/channels/:channelId/messages` | üye | Cursor pagination, bkz §2.2. **Sadece üst-seviye mesajlar** — `replyToMessageId IS NOT NULL` olan thread yanıtları bu listede yok, bkz "Threads" altında |
 | POST | `/channels/:channelId/messages` | üye | `{body?, replyToMessageId?, fileIds?, tempId?}`. `body` boşsa `fileIds` zorunlu. **Socket'e de broadcast eder** (`message:new`, `tempId` verildiyse broadcast payload'ına da eklenir — `message:send` socket yolundaki `tempId` ile aynı amaç: gönderenin kendi optimistic satırını `tempId` ile eşleştirebilmesi, iki istemcinin aynı kanalda eşzamanlı dosya ekli mesaj göndermesi durumunda bile belirsizlik olmadan) |
 | GET | `/messages/search` | herkes | `?q=<terim>&channelId=<opsiyonel>` + offset pagination (§2.1). Bkz "Search" altında |
 | GET | `/messages/:messageId/replies` | üye | Cursor pagination, bkz §2.2. `replyToMessageId = :messageId` olan mesajlar |
@@ -284,10 +272,9 @@ pratikte düşük olasılıklı.
 | DELETE | `/messages/:messageId` | gönderen veya admin | Soft delete |
 
 `createMessage()` REST ve `message:send` socket event'i tarafından **aynı**
-`services/message.service.ts` fonksiyonu üzerinden çağrılır — tekilleştirme
-doğrulandı.
+`services/message.service.ts` fonksiyonu üzerinden çağrılır.
 
-**Mesaj DTO'suna eklenen alanlar** (`toMessageDTO()`, tüm mesaj listeleme/get
+**Mesaj DTO'sundaki hesaplanan alanlar** (`toMessageDTO()`, tüm mesaj listeleme/get
 endpoint'lerinde):
 - `reactions`: `[{emoji, count, userIds: [...], reactedByMe: boolean}]` —
   emoji'ye göre gruplanmış. `reactedByMe`, çağıranın kendi user id'sinin
@@ -317,14 +304,14 @@ no-op'ta broadcast yok), bkz §4.3.
 **aynı** cursor pagination mantığını kullanır (`before`/`limit` parametre
 adları, `{hasMore}` response şekli), sadece `channelId` yerine
 `replyToMessageId = :messageId` ile filtrelenmiş. Ana timeline
-(`GET /channels/:channelId/messages`) artık thread yanıtlarını
-**içermiyor** — `replyToMessageId IS NOT NULL` olan mesajlar sadece bu yeni
+(`GET /channels/:channelId/messages`) thread yanıtlarını
+**içermiyor** — `replyToMessageId IS NOT NULL` olan mesajlar sadece bu
 endpoint üzerinden erişilebilir. Bu filtre cursor karşılaştırmasının
 çalıştığı WHERE clause'un **parçası** (post-filter değil), yani sayfalama
 matematiği bozulmuyor.
 
 **Search**: `GET /messages/search?q=&channelId=` — Postgres
-`ILIKE '%terim%'` (v1, `tsvector` kolonu yok, kapsam dışı). `channelId`
+`ILIKE '%terim%'` (`tsvector` kolonu yok). `channelId`
 verilirse sadece o kanalda (üyelik kontrol edilir), verilmezse çağıranın
 üye olduğu **tüm** kanallarda arar. Offset pagination kullanır
 (`pagination.service.ts::paginate()` — bu, mesajın kendi attribute'ları
@@ -342,11 +329,10 @@ tutulmasıyla karıştırılmamalı — arama farklı bir kullanım senaryosu).
 | POST | `/files/:id/attach` | yetkiliyse | `{attachableType, attachableId}` |
 | DELETE | `/files/:id` | uploader veya admin | MinIO + DB'den siler |
 
-### 3.8 Leave Requests (`/leave-requests`) — Modül 5: iki aşamalı onay zinciri
+### 3.8 Leave Requests (`/leave-requests`) — iki aşamalı onay zinciri
 
 **Durum makinesi** (`LEAVE_REQUEST_STATUSES`: `pending | manager_approved |
-approved | rejected | cancelled` — `manager_approved` Modül 5'te eklendi,
-diğerleri Modül 1'den değişmedi):
+approved | rejected | cancelled`):
 
 ```
 pending          -> manager_approved | rejected   (departmanın manager'ı, VEYA hr/admin — bu aşamayı atlayabilir)
@@ -377,7 +363,7 @@ manager_approved -> approved | rejected            (sadece hr/admin)
 | POST | `/leave-requests/:id/cancel` | sahibi (sadece `pending`/`manager_approved` iken) veya `hr`/`admin` (`approved` dahil, terminal-olmayan her durumda — HR onay-sonrası plan değişikliklerini yönetebilsin diye) |
 
 Review sonrası talep sahibine `leave_request_reviewed` notification'ı +
-socket `notification:new` gönderilir (doğrulandı, davranış değişmedi).
+socket `notification:new` gönderilir.
 **Yeni**: `POST /leave-requests` sonrasında, çözümlenen 1. aşama
 onaylayıcısına (departman manager'ı, ya da oluşturmada otomatik atlandıysa
 tüm `hr`/`admin` kullanıcılarına) `leave_request_submitted` notification'ı
@@ -410,8 +396,7 @@ Pzt-Cum (tatil takvimi yok, kapsam dışı); yıl sınırını aşan talepler
 böler. Talebi engelleyen bir 400 **yok** — bakiyeyi aşmak sadece client-side
 bir uyarı, sunucu tarafında reddedilmiyor.
 
-**Takım takvimi** — `GET /leave-calendar?from=&to=&departmentId=` (Modül 5,
-`/leave-requests` altında değil, **ayrı, üst-seviye bir endpoint** —
+**Takım takvimi** — `GET /leave-calendar?from=&to=&departmentId=` (`/leave-requests` altında değil, **ayrı, üst-seviye bir endpoint** —
 `services/leaveRequest.service.ts::getLeaveCalendar()`, tam DTO'nun
 filtrelenmiş hali değil, **yapısal olarak ayrı** bir redakte projeksiyon):
 ```json
@@ -423,7 +408,7 @@ aşarsa `400 BAD_REQUEST`. `departmentId` verilmezse çağıranın kendi
 departmanı; `hr`/`admin` herhangi bir `departmentId` geçebilir, diğerleri
 sadece kendi departmanlarını.
 
-### 3.9 Tickets (`/tickets`) — Modül 6
+### 3.9 Tickets (`/tickets`)
 
 | Method | Path | Auth/Rol |
 |---|---|---|
@@ -431,7 +416,7 @@ sadece kendi departmanlarını.
 | POST | `/tickets` | herkes — `{title, description?, priority?, departmentId?}`. Socket'e `ticket:created` broadcast eder |
 | GET | `/tickets/:id` | herkes |
 | PATCH | `/tickets/:id` | herkes (kısıtlama yok). Socket'e `ticket:updated` broadcast eder |
-| DELETE | `/tickets/:id` | oluşturan veya global `admin` (Modül 6'da eklendi, soft-delete). Socket'e `ticket:deleted` broadcast eder |
+| DELETE | `/tickets/:id` | oluşturan veya global `admin` (soft-delete). Socket'e `ticket:deleted` broadcast eder |
 | POST | `/tickets/:id/assign` | herkes — `{assignedToId}`. Atanan kişiye `ticket_assigned` notification gider. Socket'e `ticket:updated` broadcast eder |
 | POST | `/tickets/:id/status` | herkes, ama `status:'closed'` sadece assignee/admin. Socket'e `ticket:updated` broadcast eder |
 | GET | `/tickets/:id/comments` | herkes, offset pagination |
@@ -439,7 +424,7 @@ sadece kendi departmanlarını.
 | PATCH | `/tickets/:id/comments/:commentId` | yazan veya global `admin` — `{body}` |
 | DELETE | `/tickets/:id/comments/:commentId` | yazan veya global `admin` |
 
-**`q` parametresi** (Modül 1'de kabul edilip hiç uygulanmıyordu — düzeltildi):
+**`q` parametresi**:
 `title`/`description` üzerinde Postgres `ILIKE '%terim%'`, `message.service.ts::searchMessages`'ın
 deseniyle aynı.
 
@@ -472,7 +457,7 @@ Davet edilenlere `meeting_invite` notification + socket `notification:new`.
 
 ---
 
-### 3.12 AI Assistant (Modül 7)
+### 3.12 AI Assistant
 
 Repo kodu üzerinde RAG (retrieval-augmented generation) tabanlı bir kod
 asistanı — Postgres + pgvector ile lokal semantic + lexical hibrit arama,
@@ -502,9 +487,9 @@ güvenlik kuralı: `.env`/`.env.*` (`.env.example` hariç), `*.pem`, `*.key`,
 fonksiyon/class/heading sınırlarını tercih eden pencerelerle parçalara
 böler (`chunker.ts`), yerel bir embedding modeliyle (`@huggingface/transformers`,
 `Xenova/all-MiniLM-L6-v2`, 384 boyut) vektörler üretir. **Model yüklenemezse**
-(bu ortamda oldu — ağdan model ağırlıkları indirilemedi) çalışma **başarısız
+(örn. ağdan model ağırlıkları indirilemezse) çalışma **başarısız
 olmaz**, sadece o run'da embedding'ler `NULL` kalır ve retrieval salt lexical
-(Postgres full-text) moda düşer — bkz §12 karar notu. Aynı `path` + aynı
+(Postgres full-text) moda düşer. Aynı `path` + aynı
 `content_hash`'e sahip dosyalar için önceki aktif run'ın embedding'leri
 kopyalanır (ucuz re-index). Yeni run başarıyla bitince eskisiyle atomik yer
 değiştirir (`is_active`), sadece son 2 run saklanır (eskiler cascade silinir).
@@ -560,11 +545,10 @@ const socket = io('http://<host>:3000', { auth: { token: accessToken } });
 
 - Sunucu `io.use()` middleware'inde `token.service.ts::verifyAccessToken()` ile
   doğrular; geçersiz/eksikse bağlantı reddedilir (`connect_error`).
-- **Bilinen kısıtlama (doğrulandı, tasarım gereği)**: access token 15
+- **Bilinen kısıtlama (tasarım gereği)**: access token 15
   dakikada bir dolar, socket bu noktada kopar. Client'lar refresh token ile
   yeni access token alıp **yeniden bağlanmalı** (otomatik reconnect + token
-  yenileme mantığı client tarafında implement edilmeli — Modül 1 bunu
-  sağlamıyor).
+  yenileme mantığı client tarafında).
 - Bağlantıda otomatik katılınan odalar: `user:{userId}` + o an üye olunan
   **her** `channel:{channelId}`.
 
@@ -609,9 +593,9 @@ socket'e broadcast eder (`sockets/broadcast.ts` merkezi helper'ları
 kullanılıyor) — yani bir client REST ile mesaj gönderirse, socket'e bağlı
 diğer client'lar da gerçek zamanlı görür.
 
-**Ticket event'leri** (Modül 6, `services/ticket.service.ts`'in create/update/
+**Ticket event'leri** (`services/ticket.service.ts`'in create/update/
 assign/status/delete yollarının hepsinden emit edilir) tickets'ın herhangi
-bir kişiye-özel görünürlük kısıtlaması olmadığı için (§1.4, §9.5) `presence:update`
+bir kişiye-özel görünürlük kısıtlaması olmadığı için (§9.1) `presence:update`
 ile aynı emsali izleyip **oda-bazlı değil, org-wide** (`io.emit`) broadcast
 edilir — kanal/kullanıcı odalarına değil. Socket katmanı başlatılmamışsa
 (örn. REST-only test ortamı) broadcast sessizce atlanır, kalıcı yazma asla
@@ -620,32 +604,23 @@ aynı deseni izler).
 
 ### 4.4 Presence
 
-- Bellek-içi `Map<userId, Set<socketId>>`, **tek process** (mimari doc §4 —
-  Redis adapter yok, yatay ölçeklenmez).
+- Bellek-içi `Map<userId, Set<socketId>>`, **tek process** (  Redis adapter yok, yatay ölçeklenmez).
 - Bir kullanıcının son socket'i koptuğunda **8 saniyelik** grace period
   (`OFFLINE_GRACE_MS`) beklenir; bu süre içinde yeniden bağlanırsa (örn. token
   yenileme sonrası reconnect) "offline" hiç yayınlanmaz. Süre dolarsa
   `User.lastSeenAt` DB'ye yazılır ve `presence:update{status:'offline'}`
   yayınlanır.
-- Doğrulandı: 2 client testinde, biri disconnect olduktan ~8sn sonra diğer
-  client `presence:update{status:'offline'}` aldı.
 
-### 4.5 Bilinen client kütüphanesi notu (implementasyon sırasında keşfedildi)
+### 4.5 Transport seçimi
 
-`socket.io-client`'ta aynı Node.js prosesinde birden fazla soket açarken
+Aynı Node.js prosesinde birden fazla `socket.io-client` bağlantısı açarken
 `transports: ['websocket']` ile transport'u zorlamak, ikinci bağlantının
-paketlerinin sunucuya hiç ulaşmamasına yol açtı (sadece test script'inde —
-sunucu tarafında hiçbir sorun yok, izole tek-soket testi ack mekanizmasının
-sorunsuz çalıştığını kanıtladı). Varsayılan transport negotiation (`polling`
-→ `websocket` upgrade) kullanıldığında sorun kayboldu. Diğer modüllerin
-socket.io-client kurulumlarında `transports: ['websocket']`'i zorlamamaları,
-ya da zorlarlarsa tek client/tek sekme başına test etmeleri önerilir — bu
-muhtemelen bu ortamdaki `engine.io-client`/`ws` sürüm kombinasyonuna özgü bir
-davranış, API'de değil.
+paketlerinin sunucuya ulaşmamasına yol açabiliyor. İstemciler varsayılan
+negotiation'ı (`polling` → `websocket` upgrade) kullanmalı.
 
 ---
 
-## 5. Dosya yükleme/indirme akışı (doğrulandı, uçtan uca)
+## 5. Dosya yükleme/indirme akışı
 
 1. **Upload**: `POST /files` (`multipart/form-data`, alan adı `file`) →
    multer memory storage → `file-type` paketiyle magic-byte tespiti (declared
@@ -662,7 +637,7 @@ davranış, API'de değil.
    bağlamak için ya upload isteğinde `attachableType`+`attachableId` gönderin
    ya da ayrıca `POST /files/:id/attach`.
 
-### Dosya erişim yetkisi (`assertCanAccessFile`, doğrulandı)
+### Dosya erişim yetkisi (`assertCanAccessFile`)
 
 - Yükleyen kişi veya global `admin` → her zaman erişebilir.
 - Aksi halde, dosyanın **herhangi bir** `FileAttachment` bağlantısı üzerinden
@@ -675,18 +650,15 @@ davranış, API'de değil.
 - Hiçbir attachment yoksa (henüz hiçbir yere bağlanmamış "yetim" dosya) →
   sadece uploader/admin görebilir.
 
-Bu mantık iki ayrı senaryoda e2e test edildi: (a) kanal üyesi ekli dosyaya
-erişebiliyor → 200, (b) kanal-dışı kullanıcı erişemiyor → 403.
-
-### Kritik env ayrımı (mimari doc §5 riski — doğrulandı çalışıyor)
+### İç ve dış MinIO adresi
 
 ```
 MINIO_INTERNAL_ENDPOINT / MINIO_INTERNAL_PORT   → API'nin MinIO'ya gerçek I/O için kullandığı adres
 MINIO_PUBLIC_ENDPOINT   / MINIO_PUBLIC_PORT     → presigned URL'lerin içine gömülen adres
 ```
 
-Demo günü tek makinede çalışıyorsa ikisi de `localhost:9000` olabilir (varsayılan
-`.env.example`). **Farklı makinelerden bağlanılacaksa `MINIO_PUBLIC_ENDPOINT`
+Her şey tek makinede çalışıyorsa ikisi de `localhost:9000` olabilir
+(`.env.example` varsayılanı). **Farklı makinelerden bağlanılacaksa `MINIO_PUBLIC_ENDPOINT`
 API'yi çalıştıran makinenin LAN IP'sine ayarlanmalı**, yoksa diğer
 bilgisayarlardaki client'lar indirilen presigned URL'lere ulaşamaz (`localhost`
 kendi makinelerini işaret eder).
@@ -696,12 +668,9 @@ kendi makinelerini işaret eder).
 ## 6. CORS ve ağ konfigürasyonu
 
 - Express CORS ve Socket.IO CORS **aynı** `CORS_ORIGIN` env değişkeninden
-  okunur (virgülle ayrılmış origin listesi, veya `*`) — mimari doc §7 risk
-  #4'ün önlendiği doğrulandı (`app.ts` ve `sockets/index.ts` ikisi de
-  `env.corsOrigin`'i kullanıyor).
+  okunur (virgülle ayrılmış origin listesi).
 - API `helmet()` ile güvenlik header'ları ekliyor (CSP, HSTS, vs. — varsayılan
-  ayarlar, sıkılaştırma gerekiyorsa Modül 2/3 kendi domain'ine göre override
-  edebilir).
+  ayarlar).
 - Rate limit: genel `/api/v1/*` → `RATE_LIMIT_MAX` istek / `RATE_LIMIT_WINDOW_MS`
   (varsayılan 300/dk); `/auth/login`,`/auth/register`,`/auth/refresh` →
   `AUTH_RATE_LIMIT_MAX` (varsayılan 10/dk), IP+email bileşik anahtarla.
@@ -711,16 +680,16 @@ kendi makinelerini işaret eder).
 
 ## 7. Ortam değişkenleri (`.env.example`'da tam liste)
 
-Diğer modüllerin bilmesi gereken kritik olanlar:
+İstemcileri ilgilendirenler:
 
 | Değişken | Amaç |
 |---|---|
 | `CORS_ORIGIN` | Web/Electron client'ların origin'i (virgülle ayrık liste) |
 | `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET` | Sadece API'nin bilmesi gerekir, client'lara sızmamalı |
-| `MINIO_PUBLIC_ENDPOINT` / `MINIO_PUBLIC_PORT` | Demo günü LAN IP'ye göre ayarlanmalı (bkz §5) |
+| `MINIO_PUBLIC_ENDPOINT` / `MINIO_PUBLIC_PORT` | Farklı makinelerden bağlanılacaksa LAN IP'ye göre ayarlanmalı (bkz §5) |
 | `MAX_UPLOAD_SIZE_MB` | Client-side dosya boyutu ön-kontrolü için referans (varsayılan 25MB) |
 | `SIGNED_URL_EXPIRY_SECONDS` | Presigned indirme URL'lerinin ömrü (varsayılan 900sn) |
-| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | İkisi de boşsa AI asistanı offline stub provider ile çalışır (Modül 7, bkz §3.12) — hiçbir endpoint bunu bloklamaz. Biri doluysa o sağlayıcı otomatik devreye girer (Claude öncelikli) |
+| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | İkisi de boşsa AI asistanı offline stub provider ile çalışır (bkz §3.12) — hiçbir endpoint bunu bloklamaz. Biri doluysa o sağlayıcı otomatik devreye girer (Claude öncelikli) |
 | `AI_ALLOWED_ROLES` | AI asistanını kullanabilecek roller, virgülle ayrık (varsayılan `developer,sales,admin`) |
 | `AI_INDEX_ROOT` | İndekslenecek repo kökü (varsayılan: bu repo'nun kökü, otomatik çözülür) |
 
@@ -742,7 +711,7 @@ Tüm demo kullanıcılar şifre: **`Password123!`**
 Seed kanalları: `#general` (public, herkes üye), `#engineering` (private,
 admin+dev1+dev2 üye). `#general`'da bir karşılama mesajı var.
 
-**Departman manager'ları (Modül 5)**: `Engineering`'in `managerId`'si
+**Departman manager'ları**: `Engineering`'in `managerId`'si
 `dev1`'e ayarlı — dev1, dev2/admin'in leave request'lerinde 1. aşama
 onaylayıcısı olur. `Sales`/`Human Resources`/`Support`'un manager'ı yok —
 o departmanlardaki kullanıcıların talepleri oluşturmada otomatik
@@ -757,251 +726,64 @@ entitlement).
 
 ---
 
-## 9. Mimari dosyadan sapmalar
+## 9. Tasarım kararları
 
-Aşağıdakiler `docs/module1-architecture.md`'de belirtilmeyen, implementasyon
-sırasında alınan kararlardır — mimariyle çelişmiyor ama netleştirme gerektirir:
+### 9.1 Genel
 
-1. **docker-compose.yml postgres portu 5432→5433 host mapping'ine değiştirildi**
-   (implementer'ın geliştirme makinesinde farklı bir projeden zaten 5432'yi
-   kullanan bir Postgres container'ı vardı). Container-içi port hâlâ 5432,
-   sadece host-mapping değişti. `.env`'de `DB_PORT=5433`. **Demo makinesinde
-   port 5432 boşsa bu satırı `docker-compose.yml`'de `"5432:5432"` olarak geri
-   almak ve `.env`'i buna göre güncellemek serbesttir** — API kodu bu konuda
-   agnostik, sadece env okuyor.
-2. **`file-type` paketi v22 (ESM-only)** — CommonJS `services/file.service.ts`
-   içinden `await import('file-type')` dinamik import'u ile kullanılıyor.
-3. **Refresh token hash'leme**: bcrypt değil **SHA-256** kullanıldı (gerekçe:
-   girdi zaten yüksek entropili bir JWT, bcrypt'in yavaşlığına gerek yok —
-   `token.service.ts::hashRefreshToken`). Mimari doc sadece "hash'lenmiş"
-   diyor, algoritma belirtmiyordu.
-4. **`User` modelinde `defaultScope`** eklendi: `passwordHash` varsayılan
-   sorgularda hiç dönmüyor (login için ayrı `withPassword` scope'u var). Şema
-   değişmedi, sadece ekstra bir güvenlik katmanı.
-5. **Ticket ve meeting görünürlüğü kısıtlanmadı** (herhangi bir authenticated
-   kullanıcı tüm ticket/meeting'leri görebilir) — mimari doc bunun için
-   spesifik bir kural vermiyordu, "dahili küçük şirket aracı" varsayımıyla en
-   basit seçenek alındı. İleride departman-bazlı kısıtlama gerekirse bu bir
-   sonraki modülde eklenebilir.
-6. **`presence:update` tüm bağlı client'lara broadcast ediliyor** (oda-bazlı
-   değil) — mimari doc'ta hedef oda belirtilmemişti, en basit seçenek alındı.
-7. **Reactions/Threads/Search/Unread-counts/DM get-or-create/thumbnail URL**
-   (frontend mimari review'inde eksik bulunan 4 özellik + 2 küçük düzeltme)
-   eklendi. Alınan kararlar:
-   - `reactedByMe`, sadece REST list/get çağrılarında doğru — socket
-     broadcast'lerinde her zaman `false` (bkz §3.6, "viewer-özel hesaplama
-     yok" notu).
-   - `unreadCount`/`lastMessage`, sayfa başına tek ham SQL sorgusu ile
-     hesaplanıyor (`channel.service.ts::attachChannelListMeta()`) — hem bu
-     hem de mesaj arama, thread yanıtlarının ana timeline'dan hariç
-     tutulmasıyla tutarlı olacak şekilde `replyToMessageId IS NOT NULL`
-     olan mesajları saymıyor/göstermiyor.
-   - `GET /messages/search` `pagination.service.ts::paginate()`'i olduğu
-     gibi reuse ediyor — mesajın kendi attribute'ları üzerinde filtrelenmiş
-     sıradan bir sorgu olduğu için ayrı bir pagination implementasyonuna
-     gerek kalmadı.
-   - Mention formatı (`<@uuid>` — client-side parse edilecek, frontend'in
-     ayrı bir işi) bu turda **hiç** ele alınmadı; `body` alanı ham metin
-     olarak saklanmaya devam ediyor, sunucu tarafında hiçbir mention
-     parse/notification mantığı eklenmedi.
+- **Postgres host portu 5433**: makinede 5432'yi kullanan başka bir Postgres
+  varsa çakışmasın diye. `DB_PORT` ile değiştirilebilir; `docker-compose.yml`
+  aynı değişkeni okur.
+- **ESM-only paketler** (`file-type`, `@huggingface/transformers`,
+  `@google/genai`) CommonJS koddan dinamik `import()` ile yüklenir.
+- **Refresh token hash'i SHA-256**: girdi zaten yüksek entropili bir JWT
+  olduğu için bcrypt'in yavaşlığına gerek yok (`token.service.ts::hashRefreshToken`).
+- **`User` modelinin `defaultScope`'u** `passwordHash`'i hariç tutar; login
+  ayrı `withPassword` scope'unu kullanır.
+- **Ticket ve meeting görünürlüğü kısıtlı değildir**: giriş yapmış her
+  kullanıcı hepsini görebilir. Küçük bir şirketin iç aracı varsayımı.
+- **`presence:update` tüm bağlı client'lara gider**, oda bazlı değildir.
+- **`reactedByMe` yalnızca REST yanıtlarında doğrudur**; socket
+  broadcast'lerinde her zaman `false` gelir (§3.6).
+- **`unreadCount`/`lastMessage`** sayfa başına tek ham SQL sorgusuyla
+  hesaplanır (`channel.service.ts::attachChannelListMeta()`) ve thread
+  yanıtlarını (`replyToMessageId IS NOT NULL`) saymaz.
+- **Mention formatı `<@uuid>`** istemcide ayrıştırılır; sunucu `body`'yi ham
+  metin olarak saklar ve mention için bildirim üretmez. Tek istisna `@ai`
+  botudur (§3.12).
 
----
+### 9.2 İzin ve ticket
 
-## 10. Doğrulama durumu (implementasyon sonunda gerçek testlerle kanıtlandı)
+- **`GET /leave-calendar`, `/leave-requests` altında değildir**, çünkü farklı
+  şekilde, redakte bir projeksiyon döner.
+- **`leave_request_reviews.stage` zincirin hangi adımının tamamlandığını
+  söyler**, karar verenin rolünü değil. `hr`/`admin` bir talebi `pending`
+  iken onaylarsa kayıt yine `stage:'manager'` olur.
+- **Yöneticisi olmayan departmanda** talep doğrudan `manager_approved` olur ve
+  tüm `hr`/`admin` kullanıcılarına bildirim gider. Yönetici varsa yalnızca ona
+  gider.
+- **`LeaveBalance.remainingDays` yalnızca `annual` için hesaplanır**; diğer
+  tiplerde `null`, yani "limit takibi yok" demektir.
+- **Socket katmanı başlatılmamışsa** broadcast atlanır, kalıcı yazma başarısız
+  olmaz (`ticket.service.ts::safeBroadcast`).
+- **`manager_approved` enum migration'ının `down()`'ı no-op'tur**: Postgres
+  enum değerleri geri alınamaz.
 
-- [x] `docker compose up -d` → postgres + minio ayakta
-- [x] 16 migration çalıştı, şema mimari doc §2/§6 ile birebir eşleşiyor
-      (partial unique index, forward-reference FK'lar dahil)
-- [x] Demo seeder çalıştı (1 org, 4 departman, 6 kullanıcı, 2 kanal, 9 üyelik, 1 mesaj)
-- [x] `npm run dev` → `/health` → `{status:"ok", db:"ok"}`
-- [x] REST e2e: register → login → me → kanal listele → mesaj gönder → mesaj
-      listele (cursor pagination) → refresh → refresh **reuse detection**
-      (family revoke doğrulandı) → logout → logout sonrası refresh reddedildi
-- [x] Leave request: oluştur → hr onayladı → notification oluştu
-- [x] Ticket: oluştur → non-assignee kapatma denemesi 403 döndü
-- [x] Dosya: text dosyası yükle → presigned URL al → **gerçekten indir** →
-      byte-byte orijinaliyle eşleşti; PNG yükle → thumbnail üretildi (MinIO'da
-      doğrulandı); mesaja dosya ekleme (`fileIds`) → kanal üyesi erişebildi
-      (200) → kanal-dışı kullanıcı erişemedi (403)
-- [x] Socket.IO gerçek client (socket.io-client) ile: bağlan (auth token) →
-      `channel:join` (ack) → `message:send` (ack) → diğer client `message:new`
-      aldı → `typing:start` diğer client'a ulaştı, gönderene ulaşmadı →
-      `message:read` ack alındı → disconnect sonrası ~8sn'de diğer client
-      `presence:update{offline}` aldı
-- [x] Reactions/Threads/DM get-or-create eklentileri: `npm test` (vitest,
-      gerçek Postgres'e karşı) yeşil — 7 test dosyası, 64 test, dahil yeni
-      `tests/messageFeatures.test.ts` (reaction toggle idempotency, thread
-      exclusion from main timeline + replies endpoint, DM get-or-create
-      returning the same channel on repeat calls). `tsc --noEmit` ve
-      `npm run build` temiz.
+### 9.3 AI asistanı
 
----
-
-## 11. Faz 3 — Modül 5 (leave/HR) + Modül 6 (tickets) eklentileri
-
-Bu bölüm, Modül 1 sonrası ikinci implementer geçişinde eklenen §1'deki leave
-approval chain + §2'deki ticket özellikleri için karar/doğrulama notlarıdır.
-
-### 11.1 Yeni migration'lar (17→22)
-
-`20260101001600` (enum'a `manager_approved` ekler, `ALTER TYPE ... ADD VALUE
-IF NOT EXISTS` — kendi başına bir migration, çünkü Postgres bunu aynı
-transaction'da başka şema değişiklikleriyle birlikte çalıştırmaya izin
-vermiyor; **down migration'ı dokümante edilmiş bir no-op** — Postgres enum
-değerleri asla geri alınamıyor), `20260101001700` (`departments.manager_id`),
-`20260101001800` (`leave_request_reviews`), `20260101001900`
-(`leave_balances`), `20260101002000` (`ticket_comments`).
-
-### 11.2 Alınan kararlar (mimari dokümanda netleştirilmemiş noktalar)
-
-1. **`GET /leave-calendar` bilinçli olarak `/leave-requests` altında değil**
-   — dönen şekil yapısal olarak farklı (redakte projeksiyon) olduğu için ayrı
-   bir üst-seviye route (`routes/leaveCalendar.routes.ts`) olarak mount edildi.
-2. **`reviewLeaveRequest`'te `stage` alanı, reviewer'ın literal bir departman
-   manager'ı olup olmadığını değil, "zincirde hangi adımı tamamladığını"**
-   kaydeder — `hr`/`admin` bir talebi `pending` iken onaylarsa bu da
-   `stage:'manager'` olarak loglanır (departman manager'ının yerine
-   geçtikleri için), `leave_request_reviews` tablosunun "kim hangi rolde
-   karar verdi" değil "zincirin hangi adımı" sorusuna cevap vermesi bilinçli
-   bir tasarım.
-3. **Oluşturmada otomatik `manager_approved` atlaması + submission bildirimi**:
-   atlama olduğunda "çözümlenen 1. aşama onaylayıcısı" tek bir kişi değil
-   (departman manager'ı yok) — bu durumda **tüm** `hr`/`admin` kullanıcılarına
-   ayrı ayrı `leave_request_submitted` bildirimi gönderiliyor. Departmanlı
-   normal akışta sadece o departmanın manager'ına gidiyor.
-4. **`LeaveBalance.remainingDays` sadece `annual` tipi için hesaplanıyor**
-   (`null` diğer tiplerde) — plan'daki "sadece annual entitlement'tan düşer"
-   kararının DTO'ya birebir yansıması; client `remainingDays === null` ise
-   "bu tip için limit takibi yok" olarak yorumlamalı.
-5. **Ticket silme (`DELETE /tickets/:id`) Modül 6 kapsamında eklendi** —
-   mimari planı `ticket:deleted` broadcast'ini istiyordu ama `Ticket` modeli
-   zaten `paranoid` olmasına rağmen hiçbir controller/route silme
-   sağlamıyordu; yetki `assertCanDeleteTicket` ile mesaj silme desenine
-   paralel (`assertMessageEditable`) oluşturan-veya-admin olarak seçildi.
-6. **Department `managerId` PATCH/POST ile settable yapıldı** (`{name?,
-   managerId?}`) — plan modeli/migration'ı istiyordu ama endpoint'i
-   belirtmiyordu; bir API yolu olmadan bu kolon hiç set edilemezdi (sadece
-   seeder/DB'den).
-7. **Ticket broadcast'leri `getIo()`'yu try/catch ile sarıyor**
-   (`ticket.service.ts::safeBroadcast`) — `notification.service.ts`'in zaten
-   kurduğu "socket katmanı başlatılmamışsa kalıcı yazma başarısız olmasın"
-   desenini birebir izliyor (REST-only test'ler `initSockets()` çağırmıyor).
-
-### 11.3 Doğrulama durumu (Faz 3)
-
-- [x] `cd api && npx tsc --noEmit` temiz.
-- [x] `npx vitest run` yeşil — **9 test dosyası, 78 test** (64 eski + 14
-      yeni: `tests/leaveApproval.test.ts` 9 test — auto-skip [departmansız
-      + manager'sız departman], managed department'ta pending→403(outsider)→
-      manager onayı→hr onayı mutlu yolu, manager'ın stage-1'de reddetmesi,
-      overlap 400, `GET /leave-calendar`'ın `reason`/`reviewNote` hiç
-      döndürmediği + 92-gün cap 400, balance görünürlüğü; `tests/ticketFeatures.test.ts`
-      5 test — `q` arama, `assignedToId=none` filtresi + geçersiz değer 422,
-      comment CRUD + bildirim, `ticket:created` socket broadcast'i gerçek
-      socket.io-client ile). `authz.test.ts`/`crud.test.ts`'teki eski
-      `{status:...}` review body'leri yeni `{decision:...}` sözleşmesine
-      güncellendi (kasıtlı breaking change, plan'da onaylı).
-- [x] Migration'lar gerçek Postgres'e karşı (`docker-compose` ile ayaktaki
-      `crew_desk` dev DB) `npx sequelize-cli db:migrate` ile hatasız çalıştı.
-- [x] Seeder gerçek Postgres'e karşı `db:seed:undo:all` + `db:seed:all` ile
-      sıfırdan yeniden çalıştırıldı, hatasız tamamlandı (bkz §8 seed verisi
-      özeti).
-
----
-
-## 12. Faz 4 — Modül 7 (AI RAG kod asistanı)
-
-### 12.1 Alınan kararlar
-
-1. **pgvector, lokal embedding, stub provider seçimi**: `docker-compose.yml`
-   `postgres:15-alpine` → `pgvector/pgvector:pg15`'e geçti (aynı PG major,
-   `CREATE EXTENSION vector` sorunsuz çalıştı, mevcut volume'de collation
-   sorunu **çıkmadı**). Embedding'ler `@huggingface/transformers`
-   (`Xenova/all-MiniLM-L6-v2`, 384 boyut) ile **lokalde**, hiçbir dış API
-   çağrısı olmadan üretiliyor — bu, `ANTHROPIC_API_KEY` olmadan da retrieval'ın
-   tam çalışmasını sağlıyor (sadece generation, yani nihai cevap metni,
-   anahtara bağlı — retrieval değil). Generation tarafında gerçek anahtar
-   yokken deterministik bir stub provider devreye giriyor (kelime kelime
-   "streamlenen", retrieval sonuçlarından alıntı yapan bir yanıt) — socket
-   streaming/DB persistence/citation-eşleme akışının tamamı gerçek koddan
-   geçiyor, tek fark üretilen metnin kaynağı. **İki gerçek sağlayıcı**
-   desteklenir: Claude (`ANTHROPIC_API_KEY`, `@anthropic-ai/sdk`) ve Gemini
-   (`GEMINI_API_KEY`, `@google/genai`) — `services/ai/generation/`'daki aynı
-   `GenerationProvider` arayüzü arkasında, hangi anahtar tanımlıysa o
-   otomatik seçilir (ikisi de doluysa Claude öncelikli). Bu ikinci sağlayıcı,
-   kullanıcının elinde bir Anthropic anahtarı değil Gemini anahtarı olması
-   üzerine sonradan eklendi — tam da bu yüzden ayrı bir provider dosyası ve
-   seçim mantığı olarak tasarlandı, tek bir sağlayıcıya kilitlenmeden.
-2. **`embedding`/`tsv` kolonları Sequelize attribute'u DEĞİL** — Sequelize 6'da
-   vector/tsvector tipi yok; bu iki kolona sadece ham parametreli
-   `sequelize.query` ile erişiliyor (`channel.service.ts::attachChannelListMeta`'nın
-   "Sequelize bunu ifade edemiyor" emsaliyle aynı desen).
-3. **`POST /ai/index`'in "awaitlemeden başlat" davranışı**: `indexing.service.ts`
-   `beginIndexRun()` (409 kontrolü + run satırı oluşturma, hızlı) ve
-   `executeIndexRun()` (asıl walk/chunk/embed işi, uzun) olarak ikiye
-   bölündü — controller sadece ilkini awaitler, ikincisini fire-and-forget
-   başlatır. `npm run ai:index` script'i ikisini art arda awaitleyen
-   `runIndex()` sarmalayıcısını kullanıyor (tek, bloklayan komut istiyor).
-4. **`@ai` mention akışı `message.service.ts::createMessage`'ın İÇİNDEN
-   değil**, `message.controller.ts` + `sockets/handlers/message.handler.ts`'in
-   broadcast'ten HEMEN SONRA çağırdığı ayrı bir `aiMention.service.ts`'ten
-   tetikleniyor — `createMessage()`'ın "sockets'tan bağımsız" kuralı korundu.
-   `aiMention.service.ts` (ve sadece o — `aiQuery.service.ts` değil) doğrudan
-   `getIo()` import ediyor (`ticket.service.ts::safeBroadcast` emsaliyle
-   aynı try/catch deseni), çünkü çağrı noktasının imzası (`messageDTO, role`)
-   `io`'yu parametre olarak geçmiyor.
-5. **RRF (Reciprocal Rank Fusion) + adjacent-chunk merge + char bütçesi**
-   sırasıyla uygulanıyor: önce `score = Σ1/(60+rank)` ile birleştir, top-K'ya
-   in, aynı dokümandan bitişik/örtüşen bloklar tek blokta birleştir, son
-   olarak toplam içerik `AI_CONTEXT_MAX_CHARS`'ı aşarsa en düşük skorlulardan
-   başlayarak düşür.
-
-### 12.2 Doğrulama durumu
-
-- [x] `docker compose up -d` (pgvector image) + `CREATE EXTENSION vector`
-      mevcut `postgres_data` volume'üne karşı **sorunsuz** çalıştı — collation
-      uyarısı/volume wipe gerekmedi.
-- [x] `npx sequelize-cli db:migrate` hem dev DB'ye hem (vitest `globalSetup`
-      üzerinden) sıfır test DB'sine karşı temiz çalıştı (6 yeni migration:
-      pgvector extension, `users.is_bot`, `ai_index_runs`, `ai_documents`,
-      `ai_chunks` (vector + generated tsvector + hnsw/gin index'leri dahil),
-      `ai_queries`).
-- [x] `npx tsc --noEmit` temiz.
-- [x] `npm run ai:index` bu repo'ya karşı gerçekten çalıştı: **436 dosya,
-      1532 chunk**, `status:'succeeded'`. Bu ortamda embedding modeli
-      **yüklenemedi** (huggingface CDN'e ağ erişimi yok, `ConnectTimeoutError`)
-      — beklenen, tasarlanmış davranış: run **başarısız olmadı**, sadece
-      `embeddingProvider:'none'`/`embeddedChunkCount:0` ile lexical-only moda
-      düştü. `POST /ai/index` REST üzerinden ikinci bir çalıştırma da aynı
-      şekilde başarıyla tamamlandı (437 dosya — arada eklenen bir test
-      dosyasını da yakaladı) ve eski run'ı otomatik temizledi (sadece son 2
-      run saklanıyor).
-- [x] `POST /ai/search` (`{q:"leave request approval chain manager"}`)
-      gerçek sonuçlar döndü — `leaveRequest.service.ts`, `leaveApproval.test.ts`
-      dahil — **anahtar olmadan, sadece Postgres full-text ile**.
-- [x] Uçtan uca stub round-trip: kanala `@ai leave request approval manager
-      department` mesajı gönderildi → bot placeholder mesajı ("Düşünüyorum...")
-      yazdı → gerçek socket.io-client ile `ai:answer:start` (citations
-      dolu) → 115× `ai:answer:delta` → `ai:answer:done` event'leri
-      gözlemlendi → placeholder mesajı **tek bir** `PATCH` ile nihai cevaba
-      güncellendi → `ai_queries` satırı `status:'succeeded'`, `answer`,
-      `citations` (`referenced` alanları doğru işaretli) ile kalıcı olarak
-      yazıldı.
-- [x] `POST /ai/query` streaming modda `201`'i **~30ms**'de döndürdü
-      (üretimin tamamını beklemeden — `ai:answer:start` event'i tetiklenir
-      tetiklenmez yanıt veriliyor), `stream:false` modda tam cevabı bekleyip
-      döndürdü.
-- [x] RBAC: `employee` rolü `POST /ai/query`'de `403 FORBIDDEN` aldı;
-      `developer` (admin değil) `POST /ai/index`'te `403` aldı; ikinci
-      eşzamanlı `POST /ai/index` çağrısı `409 CONFLICT` aldı.
-- [x] Güvenlik: yeni `tests/aiFileWalker.test.ts` (3 test, gerçek geçici bir
-      dizine karşı) `.env`/`.env.local`/`*.pem`/`*.key`/`*.p12`/`id_rsa*`'nin
-      **asla** dönmediğini, `node_modules`'a hiç inilmediğini ve normal bir
-      dosyanın hâlâ indekslendiğini kanıtlıyor. Ayrıca gerçek repo indeksinde
-      `api/.env` (gerçekten var olan bir dosya) hiçbir `ai_documents` satırında
-      görünmedi.
-- [x] `npx vitest run` — **10 test dosyası, 87 test** (84 eski + 3 yeni),
-      hepsi yeşil; mevcut hiçbir test regresyona uğramadı.
-- [x] Sunucu `ANTHROPIC_API_KEY` **tanımsızken** temiz açıldı
-      (`GET /health` → ok) ve her AI endpoint'i stub provider ile tam
-      çalıştı — bu modülün merkezi tasarım kısıtı doğrulandı.
+- **Embedding'ler lokalde üretilir** (`Xenova/all-MiniLM-L6-v2`, 384 boyut),
+  bu yüzden retrieval API anahtarı olmadan çalışır. Anahtar yalnızca cevap
+  metninin üretimi için gerekir.
+- **Sağlayıcılar tek arayüzün arkasındadır** (`services/ai/generation/`):
+  Claude, Gemini ve offline stub. Stub da streaming, kalıcılık ve citation
+  akışının tamamından geçer; yalnızca metnin kaynağı farklıdır.
+- **`embedding`/`tsv` kolonları Sequelize attribute'u değildir** (Sequelize 6
+  bu tipleri desteklemez); ham parametreli sorgularla erişilir.
+- **`POST /ai/index` işi beklemez**: `beginIndexRun()` hızlı kısmı (409
+  kontrolü, run satırı), `executeIndexRun()` uzun kısmı yapar. `npm run
+  ai:index` ikisini sırayla bekler.
+- **`@ai` mention akışı `createMessage()` içinden değil**, broadcast'ten sonra
+  controller ve socket handler'dan tetiklenir; mesaj servisi socket katmanından
+  bağımsız kalır.
+- **Sıralama**: `score = Σ1/(60+rank)` ile birleştir, top-K'ya indir, bitişik
+  blokları birleştir, `AI_CONTEXT_MAX_CHARS` aşılırsa en düşük skorludan
+  başlayarak düşür.

@@ -4,7 +4,6 @@ import type {
   AckResponse,
   ChannelJoinPayload,
   ChannelLeavePayload,
-  MessageReadPayload,
   MessageSendPayload,
   TypingPayload,
 } from './events';
@@ -53,12 +52,6 @@ export function emitChannelLeave(payload: ChannelLeavePayload): Promise<{ channe
 
 export function emitMessageSend(payload: MessageSendPayload): Promise<MessageDTO> {
   return emitWithAck('message:send', payload);
-}
-
-export function emitMessageRead(
-  payload: MessageReadPayload,
-): Promise<{ channelId: string; userId: string; lastReadMessageId: string; readAt: string }> {
-  return emitWithAck('message:read', payload);
 }
 
 /** No ack per CONTRACT.md §4.2 — fire and forget. */

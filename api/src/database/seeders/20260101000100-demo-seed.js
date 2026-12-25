@@ -193,7 +193,7 @@ module.exports = {
       },
     ]);
 
-    // --- Tickets: spread across all 4 statuses / varying priorities / some assigned, some not (Modül 6 demo data) ---
+    // --- Tickets: spread across all 4 statuses / varying priorities / some assigned, some not ---
     const tickets = [
       {
         id: randomUUID(),
@@ -272,7 +272,7 @@ module.exports = {
       })),
     );
 
-    // --- Leave requests: spread across the two-stage approval chain (Modül 5 demo data) ---
+    // --- Leave requests: spread across the two-stage approval chain ---
     // dev2's department (Engineering) has a manager (dev1) -> normal chain.
     // sales1/employee1's departments have no manager -> auto-skip to manager_approved at creation.
     const leaveRequests = [

@@ -6,8 +6,7 @@ import type { JwtAccessPayload, JwtRefreshPayload } from '../types';
 
 /**
  * JWT sign/verify — the single source of truth used by both the REST
- * `authenticate` middleware and the Socket.IO auth middleware (architecture
- * doc §3/§4), so the two surfaces can never drift on token semantics.
+ * `authenticate` middleware and the Socket.IO auth middleware, so the two surfaces can never drift on token semantics.
  */
 
 export function signAccessToken(payload: JwtAccessPayload): string {

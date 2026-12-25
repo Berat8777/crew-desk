@@ -172,10 +172,3 @@ export interface FileDownloadResponse {
 }
 
 // --- Health ---
-
-export interface HealthResponse {
-  status: string;
-  db: string;
-  uptimeSeconds: number;
-  timestamp: string;
-}

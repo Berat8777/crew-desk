@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Cheaply-derived counters only — no dedicated backend stats endpoint (the
- * architect explicitly ruled that out this phase). Every number here comes
+ * Cheaply-derived counters only — there is no dedicated backend stats
+ * endpoint. Every number here comes
  * from `meta.total` on an existing offset-paginated list call with
  * `pageSize: 1`, so the payload cost is minimal regardless of how many
  * rows actually match.

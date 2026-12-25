@@ -15,8 +15,7 @@ module.exports = {
         // NOT unique here on purpose — a plain unique constraint would
         // apply across soft-deleted rows too and permanently block
         // re-registering a deleted user's email. A *partial* unique index
-        // (WHERE deleted_at IS NULL) is created below instead. See
-        // architecture doc §7 risk #5.
+        // (WHERE deleted_at IS NULL) is created below instead.
       },
       password_hash: {
         type: Sequelize.STRING(255),
@@ -48,7 +47,7 @@ module.exports = {
         defaultValue: 'active',
       },
       // FK to files.id added later (20260101000810) once the files table
-      // exists — see architecture doc §6/§8, users is created before files.
+      // exists — users is created before files.
       avatar_file_id: {
         type: Sequelize.UUID,
         allowNull: true,

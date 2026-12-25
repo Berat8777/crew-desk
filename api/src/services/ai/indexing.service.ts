@@ -23,8 +23,8 @@ export type IndexProgressCallback = (progress: IndexProgress) => void;
  * In-process guard against overlapping runs, in addition to the DB check
  * below — the DB check alone has a race window between "check" and
  * "insert", closed by this synchronous flag (a single Node process handles
- * all requests here, so this is sufficient; see architecture note on
- * presence.handler.ts's similarly single-process assumption).
+ * all requests here, so this is sufficient; presence.handler.ts makes the same
+ * single-process assumption).
  */
 let runningInProcess = false;
 

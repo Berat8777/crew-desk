@@ -203,8 +203,8 @@ function onSelectMention(user: UserDTO): void {
   const after = currentText.slice(caretOffset);
   const beforeNode = document.createTextNode(before);
   const chip = buildMentionChip(user.id);
-  // Trailing space so typing continues normally right after the chip, per
-  // task brief — also gives Backspace-right-after-chip somewhere unambiguous
+  // Trailing space so typing continues normally right after the chip —
+  // also gives Backspace-right-after-chip somewhere unambiguous
   // to detect (see onKeydown's Backspace handling below). Skipped if `after`
   // already starts with whitespace (mention selected mid-text, e.g.
   // "Hello @sam world" -> "Hello <chip> world") to avoid a double space.

@@ -1,6 +1,5 @@
 /**
- * Slack-style `<@uuid>` mention token format (repo-wide agreed convention —
- * see task brief / api/CONTRACT.md §9 point 7: the server stores `body` as
+ * Slack-style `<@uuid>` mention token format (api/CONTRACT.md §9.1: the server stores `body` as
  * raw text and does not parse mentions, so all of this is client-only).
  */
 

@@ -3,19 +3,6 @@ import * as tokenManager from '../tokenManager';
 import { ApiError, NetworkError } from '../errors';
 import type { AttachableType, FileDTO, FileDownloadResponse } from '../types';
 
-export function uploadFile(
-  file: File,
-  attach?: { attachableType: AttachableType; attachableId: string },
-): Promise<FileDTO> {
-  const formData = new FormData();
-  formData.append('file', file);
-  if (attach) {
-    formData.append('attachableType', attach.attachableType);
-    formData.append('attachableId', attach.attachableId);
-  }
-  return http.post<FileDTO>('/files', formData).then((r) => r.data);
-}
-
 /**
  * Same upload as `uploadFile`, but over XHR instead of `fetch` so upload
  * progress events are available (fetch's request body has no progress
@@ -77,15 +64,4 @@ export function uploadFileWithProgress(
 
 export function getDownloadUrl(fileId: string, variant?: 'thumbnail'): Promise<FileDownloadResponse> {
   return http.get<FileDownloadResponse>(`/files/${fileId}`, { query: { variant } }).then((r) => r.data);
-}
-
-export function attachFile(
-  fileId: string,
-  input: { attachableType: AttachableType; attachableId: string },
-): Promise<unknown> {
-  return http.post(`/files/${fileId}/attach`, input).then((r) => r.data);
-}
-
-export function deleteFile(fileId: string): Promise<void> {
-  return http.delete(`/files/${fileId}`).then(() => undefined);
 }

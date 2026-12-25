@@ -9,8 +9,7 @@ const UNIT_MS: Record<string, number> = {
 /**
  * Minimal duration-string parser for the handful of formats we actually use
  * for JWT_ACCESS_EXPIRES_IN / JWT_REFRESH_EXPIRES_IN (e.g. "15m", "7d").
- * Deliberately hand-rolled instead of pulling in the `ms` package, which
- * isn't part of the dependency set the architecture doc specified.
+ * Hand-rolled: two config values don't justify a dependency.
  */
 export default function ms(value: string): number {
   const match = /^(\d+)\s*(ms|s|m|h|d)$/.exec(value.trim());

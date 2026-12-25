@@ -35,7 +35,7 @@ const preview = computed(() => {
 });
 
 /**
- * Best-effort only: CONTRACT.md §9 point 7 — the server never parses or
+ * Best-effort only: CONTRACT.md §9.1 — the server never parses or
  * tracks mentions, so "unread message that mentions me" can only be
  * detected against messages already cached client-side (previously loaded,
  * or received live over the socket this session). A channel that hasn't

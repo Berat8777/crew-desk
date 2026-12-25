@@ -20,8 +20,8 @@ module.exports = {
         type: Sequelize.ENUM('message', 'ticket', 'leave_request', 'meeting', 'user_avatar'),
         allowNull: false,
       },
-      // No DB-level FK — polymorphic target, enforced at app layer only.
-      // See architecture doc §1.4.
+      // No DB-level FK — polymorphic target, enforced at app layer only
+      // (docs/architecture.md §1.4).
       attachable_id: {
         type: Sequelize.UUID,
         allowNull: false,

@@ -10,7 +10,7 @@ import type { UserDTO } from '../api/types';
  * `booting`    — bootstrap() still reading SecureStore.
  * `locked`     — a valid session IS persisted, but biometric-unlock is
  *                enabled for it and hasn't been passed yet this launch
- *                (see task brief item 6 / biometrics.ts doc comment).
+ *                (see biometrics.ts).
  * `unauthenticated` — no persisted session (or it was cleared/expired) —
  *                show the password login screen.
  * `authenticated` — session is live in tokenManager's memory cache, socket

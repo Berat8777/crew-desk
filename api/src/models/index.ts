@@ -138,7 +138,7 @@ User.belongsToMany(Meeting, {
 User.hasMany(Notification, { foreignKey: 'userId', as: 'notifications' });
 Notification.belongsTo(User, { foreignKey: 'userId', as: 'user' });
 
-// --- AI RAG code assistant (Module 7) ---
+// --- AI code assistant (RAG) ---
 User.hasMany(AiIndexRun, { foreignKey: 'startedById', as: 'startedAiIndexRuns' });
 AiIndexRun.belongsTo(User, { foreignKey: 'startedById', as: 'startedBy' });
 

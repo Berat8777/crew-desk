@@ -2,7 +2,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 
 /**
  * Thin wrapper around expo-local-authentication for the "biometric unlock"
- * deep integration (task brief item 6). Deliberately does NOT itself touch
+ * flow. Deliberately does NOT itself touch
  * SecureStore/tokenManager — AuthContext decides what "unlocked" means
  * (i.e. restoring the already-persisted session into memory).
  */

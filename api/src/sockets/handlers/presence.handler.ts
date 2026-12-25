@@ -3,8 +3,8 @@ import { User } from '../../models';
 import { logger } from '../../utils/logger';
 
 /**
- * v1 presence: in-memory only, single process (architecture doc §4 —
- * "Redis adapter yok, çoklu API instance kapsam dışı"). Tracks every socket
+ * Presence is in-memory and single-process: running several API instances
+ * would need a shared store such as the Socket.IO Redis adapter. Tracks every socket
  * id per user so multi-tab/multi-device users don't flip to "offline" the
  * moment one tab closes.
  */
@@ -46,7 +46,7 @@ export function markUserOffline(io: Server, userId: string, socketId: string): v
   if (sockets.size > 0) return;
 
   // Grace period: a client that reconnects (e.g. after refreshing its
-  // 15-minute access token — architecture doc §4 known limitation) within
+  // 15-minute access token) within
   // this window never visibly flickers to "offline".
   const timer = setTimeout(() => {
     void (async () => {
@@ -65,8 +65,4 @@ export function markUserOffline(io: Server, userId: string, socketId: string): v
     })();
   }, OFFLINE_GRACE_MS);
   offlineTimers.set(userId, timer);
-}
-
-export function isUserOnline(userId: string): boolean {
-  return (onlineSockets.get(userId)?.size ?? 0) > 0;
 }

@@ -3,14 +3,11 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 
 /**
- * Client-side push notification plumbing (task brief item 7).
+ * Client-side push notification plumbing.
  *
- * IMPORTANT scope note: `api/CONTRACT.md` has no device-token registration
- * endpoint (grep confirms no "/users/:id/push-token" or similar route
- * exists) — actually DELIVERING a push notification requires a backend that
- * stores per-user Expo push tokens and calls Expo's push API, which is out
- * of scope for this pass / a backend follow-up. What IS wired up and
- * testable without that backend:
+ * The API has no device-token registration endpoint yet, so remote push is
+ * not delivered: that needs a backend that stores per-user Expo push tokens
+ * and calls Expo's push API. What works without it:
  *  - requesting notification permission
  *  - obtaining an Expo push token (logged, not sent anywhere yet — see
  *    `registerForPushNotificationsAsync`'s doc comment)

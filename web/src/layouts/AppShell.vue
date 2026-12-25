@@ -9,7 +9,7 @@ import { useAuthStore } from '../stores/auth';
 import { canManageDepartments, canManageUsers, canUseAi } from '../lib/permissions';
 
 /**
- * Left icon rail. Modeled as a list so a later phase can append more
+ * Left icon rail. Modeled as a list so features can append more
  * entries without restructuring this component — each entry just needs a
  * `section` matching some route's `meta.section` (router/index.ts) and a
  * route name to navigate to.
@@ -78,8 +78,8 @@ function go(routeName: string): void {
     </nav>
 
     <!--
-      Wraps BOTH named views (not just the composer) — task brief: "drag-and-
-      drop anywhere in the chat area should work". Dropped files are handed
+      Wraps BOTH named views (not just the composer) so drag-and-drop works
+      anywhere in the chat area. Dropped files are handed
       to whichever MessageComposer opted in via `stores/dropzone.ts`, since
       this layout has no direct reference to it (separate named router-view
       trees).

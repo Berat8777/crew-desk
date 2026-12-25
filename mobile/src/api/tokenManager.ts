@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../config/env';
 
 /**
  * Owns the auth session in `expo-secure-store` (OS keychain/keystore —
- * never AsyncStorage, per the task brief) and every refresh-token flow.
+ * never AsyncStorage) and every refresh-token flow.
  *
  * This is the mobile port of web/src/api/tokenManager.ts. Same refresh
  * rotation discipline (CONTRACT.md §1.3 — refresh is single-use, reuse
@@ -30,7 +30,7 @@ const TOKENS_KEY = 'crewdesk.auth.tokens';
 const USER_KEY = 'crewdesk.auth.user';
 const BIOMETRIC_ENABLED_KEY = 'crewdesk.auth.biometricEnabled';
 
-/** Implementer's choice, not mandated by CONTRACT.md: refresh ~60s before the access token actually expires (same buffer as web). */
+/** Refresh ~60s before the access token actually expires (same buffer as web). */
 const PROACTIVE_REFRESH_BUFFER_MS = 60_000;
 
 interface StoredTokens {
@@ -117,18 +117,6 @@ export function getAccessToken(): string | null {
 
 export function getRefreshToken(): string | null {
   return cached?.refreshToken ?? null;
-}
-
-export function getUser(): UserDTO | null {
-  return cached?.user ?? null;
-}
-
-export function getAccessTokenExpiresAt(): number | null {
-  return cached?.accessTokenExpiresAt ?? null;
-}
-
-export function isAuthenticated(): boolean {
-  return cached !== null;
 }
 
 // --- Session lifecycle ---
@@ -279,7 +267,7 @@ async function performRefresh(): Promise<TokenPair> {
     // in again). A NETWORK_ERROR (status 0, callRefreshEndpoint's fetch
     // itself failed) means the server was unreachable, not that the
     // session is invalid — this is the common case on mobile (wifi/
-    // cellular handoffs triggering the socket's connect_error, which also
+    // cellular switches triggering the socket's connect_error, which also
     // calls refreshTokens()), and must NOT wipe a still-valid session.
     if (!(err instanceof ApiError) || err.status !== 0) {
       forceLogout('Your session has expired, please log in again');
@@ -304,4 +292,3 @@ export async function refreshTokens(): Promise<TokenPair> {
 
   return inflight;
 }
-

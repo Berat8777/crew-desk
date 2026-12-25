@@ -1,9 +1,8 @@
 /**
  * Plain RN style tokens mirroring packages/design-system's palette (blue
  * primary, orange CTA accent, Plus Jakarta Sans) — hand-copied values, NOT
- * an import of the Vue design system (can't cross Vue -> React Native, see
- * project rule). Kept deliberately
- * small: light-mode only, no dark-mode theming pass in this scope.
+ * an import of the Vue design system (Vue components can't be used from React
+ * Native). Kept deliberately small: light mode only.
  *
  * Source of truth for the numbers: packages/design-system/src/styles/tokens/{primitives,semantic,typography}.css
  */

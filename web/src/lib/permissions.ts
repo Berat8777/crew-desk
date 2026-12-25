@@ -3,9 +3,9 @@
  * `api/src/services/authz.service.ts` (see CONTRACT.md §1.4 for the summary
  * table). These are UI-side hints only — the server re-checks every rule
  * itself, so getting one of these wrong client-side is a UX bug, not a
- * security hole. But per repo convention, no role-string literal
- * (`'admin'`, `'hr'`, etc.) should appear directly in a Vue template
- * anywhere in this phase — every such check goes through this file instead.
+ * security hole. No role-string literal (`'admin'`,
+ * `'hr'`, etc.) should appear directly in a Vue template; every such check
+ * goes through this file instead.
  */
 import type { ChannelMemberDTO, LeaveRequestDTO, TicketCommentDTO, TicketDTO, UserDTO } from '../api/types';
 
@@ -66,7 +66,7 @@ export function canManageDepartments(user: UserDTO | null): boolean {
   return user.role === 'admin' || user.role === 'hr';
 }
 
-/** Department delete (`DELETE /departments/:id`, CONTRACT.md §3.4): admin only — narrower than `canManageDepartments` (create/update), which also allows hr. Added by the HR/Admin pass since no predicate previously distinguished this from create/update. */
+/** Department delete (`DELETE /departments/:id`, CONTRACT.md §3.4): admin only — narrower than `canManageDepartments` (create/update), which also allows hr. */
 export function canDeleteDepartments(user: UserDTO | null): boolean {
   if (!user) return false;
   return user.role === 'admin';
@@ -87,12 +87,8 @@ export function canGrantAdminRole(user: UserDTO | null): boolean {
 }
 
 /**
- * AI RAG code assistant (Phase 6 / Module 7): who gets the `/ai` rail item
- * and route (`meta.roles`) — developer/sales/admin, per this pass's fixed
- * scope (not derivable from `authz.service.ts`, since the backend doesn't
- * expose a dedicated AI role gate in CONTRACT.md; mirrored here so no
- * `'developer'`/`'sales'`/`'admin'` role-string literal needs to appear
- * outside this file).
+ * Who gets the `/ai` rail item and route (`meta.roles`). Mirrors the
+ * server's default `AI_ALLOWED_ROLES`; the server enforces the real list.
  */
 export function canUseAi(user: UserDTO | null): boolean {
   if (!user) return false;
@@ -100,8 +96,7 @@ export function canUseAi(user: UserDTO | null): boolean {
 }
 
 /**
- * `POST /ai/index` (trigger reindex): admin only, per the fixed contract
- * shapes given for this pass. NOTE: `/admin` (where the "AI Index" card
+ * `POST /ai/index` (trigger reindex): admin only. NOTE: `/admin` (where the "AI Index" card
  * lives, AdminOverviewView.vue) is gated `roles: ['admin', 'hr']`
  * (router/index.ts), not admin-only — so this predicate is needed
  * separately to hide/disable the Reindex button for `hr` viewers, who can

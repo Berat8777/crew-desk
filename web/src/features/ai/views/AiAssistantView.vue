@@ -8,12 +8,10 @@ import AiCitationList from '../components/AiCitationList.vue';
 import type { AiSearchHit } from '../../../api/types';
 
 /**
- * Phase 6 / Module 7 — AI RAG code assistant. Two modes (PhTabs, matching
- * the existing tabbed-panel pattern): "Ask" (streamed Q&A, `POST
+ * AI code assistant. Two modes: "Ask" (streamed Q&A, `POST
  * /ai/query`) and "Search" (pure retrieval, `POST /ai/search`, no
  * streaming/socket involved). Recent history (`GET /ai/queries`) is folded
- * into the Ask panel rather than a separate route/component — kept simple
- * per the task brief.
+ * into the Ask panel rather than a separate route.
  */
 
 const aiStore = useAiStore();

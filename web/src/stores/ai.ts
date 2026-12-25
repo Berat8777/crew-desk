@@ -12,7 +12,7 @@ import type {
 import type { AiCitation, AiIndexRunDTO, AiQueryDTO, AiStatusDTO, PaginationMeta } from '../api/types';
 
 /**
- * AI RAG code assistant (Phase 6 / Module 7). Simpler than
+ * AI code assistant state. Simpler than
  * `stores/messages.ts`'s incremental-update logic — every buffer here is
  * keyed by `queryId` (or `messageId` for the chat-integration case) and just
  * accumulates `delta` text in arrival order; there's no dedup/reconciliation
@@ -145,7 +145,7 @@ export const useAiStore = defineStore('ai', () => {
    * Ask view keeps rendering the same reactive field whether streaming just
    * finished or `stream:false` returned it outright). `streamingByMessageId`
    * is cleared instead — MessageItem.vue falls back to the message's own
-   * (by-now-finalized) `body` per the task brief.
+   * (by-now-finalized) `body`.
    */
   function handleAnswerDone(payload: AiAnswerDoneEvent): void {
     streamingByQueryId.value[payload.queryId] = payload.answer;

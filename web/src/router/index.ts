@@ -38,9 +38,9 @@ declare module 'vue-router' {
   }
 }
 
-// createWebHistory (NOT hash) — a future Electron wrapper will need a
-// custom protocol handler to make this work under `file://`, but that's a
-// later phase's problem; hash mode would be the wrong default to ship now.
+// createWebHistory (NOT hash) — the packaged Electron app serves the build
+// through a custom `app://` protocol with an index.html fallback, because
+// path-based routing does not work under `file://` (desktop/src/main.ts).
 const router = createRouter({
   history: createWebHistory(),
   routes: [

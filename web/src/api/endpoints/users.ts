@@ -24,10 +24,6 @@ export function updateMe(input: { firstName?: string; lastName?: string; avatarF
   return http.patch<UserDTO>('/users/me', input).then((r) => r.data);
 }
 
-export function changePassword(input: { currentPassword: string; newPassword: string }): Promise<void> {
-  return http.post('/users/me/change-password', input).then(() => undefined);
-}
-
 /** `POST /users` — `admin`/`hr` only (CONTRACT.md §3.3). `role: 'admin'` 403s server-side unless the caller is themselves an admin (user.service.ts::adminCreateUser) — gate the option client-side with `permissions.ts::canGrantAdminRole`. */
 export function createUser(input: {
   email: string;

@@ -44,7 +44,7 @@ const requestedDays = computed(() => {
 });
 
 /**
- * Informational only, per the architect's call — never blocks submit.
+ * Informational only — never blocks submit.
  * `remainingDays` is `null` for non-annual types (they don't deduct against
  * entitlement, CONTRACT.md §3.8), so the warning only applies to `annual`.
  */

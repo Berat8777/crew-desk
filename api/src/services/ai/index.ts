@@ -6,15 +6,11 @@ import type { GenerationProvider } from './generation/types';
 import type { AiDocument, AiIndexRun } from '../../models';
 
 /**
- * Provider selection — the central "no ANTHROPIC_API_KEY yet" design
- * constraint (see CONTRACT.md §12 decisions entry). Claude is preferred
- * when its key is set; Gemini (`GEMINI_API_KEY`) is the alternative real
- * provider for whichever key the user actually has. Both real providers are
- * only loaded via dynamic import (they pull their own SDK, no reason to pay
- * that cost when unused), so the server boots and every AI endpoint works
- * today via the stub provider with zero configuration, and upgrades
- * automatically the moment either key is set — no code change, no
- * restart-time branching beyond this function.
+ * Provider selection (CONTRACT.md §9.3). Claude is preferred when its key
+ * is set, Gemini is used when only `GEMINI_API_KEY` is. Without a key every
+ * AI endpoint still works through the offline stub provider. The real
+ * providers are loaded via dynamic import so their SDKs cost nothing when
+ * unused.
  */
 export async function getGenerationProvider(): Promise<GenerationProvider> {
   const forced = env.ai.generationProvider;

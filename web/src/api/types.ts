@@ -2,7 +2,7 @@
  * Hand-written DTOs mirroring api/CONTRACT.md exactly. Deliberately NOT
  * imported from the backend's api/src — that project has its own tsconfig,
  * pulls in Sequelize instance types, and is intentionally outside this
- * workspace (see project rules). Keep this file in sync with CONTRACT.md
+ * workspace. Keep this file in sync with CONTRACT.md
  * by hand when the contract changes.
  */
 
@@ -61,7 +61,7 @@ export interface UserDTO {
   createdAt: string;
   updatedAt: string;
   /**
-   * `true` for the single `@ai` bot user row (Phase 6 / Module 7). A normal
+   * `true` for the single `@ai` bot user row. A normal
    * user in every other respect — appears in `GET /users` search results, so
    * the existing mention-autocomplete UI needs zero changes to let someone
    * type `@ai` and pick it. Client code uses this flag purely for display
@@ -170,7 +170,7 @@ export interface MessageSenderDTO {
   firstName: string;
   lastName: string;
   avatarFileId: string | null;
-  /** `true` for the `@ai` bot user (Phase 6 / Module 7) — drives the "BOT" badge in chat. */
+  /** `true` for the `@ai` bot user — drives the "BOT" badge in chat. */
   isBot: boolean;
 }
 
@@ -272,7 +272,7 @@ export interface TicketCommentDTO {
   author: TicketCommentAuthorDTO | null;
 }
 
-// --- Leave requests (CONTRACT.md §3.8) — minimal shape needed by lib/permissions.ts; the HR pass owns the full feature ---
+// --- Leave requests (CONTRACT.md §3.8) ---
 
 export type LeaveRequestType = 'annual' | 'sick' | 'unpaid' | 'other';
 export type LeaveRequestStatus = 'pending' | 'manager_approved' | 'approved' | 'rejected' | 'cancelled';
@@ -303,7 +303,6 @@ export interface LeaveRequestDTO {
   reviewer: LeaveRequestPersonDTO | null;
 }
 
-export type LeaveRequestReviewStage = 'manager' | 'hr';
 export type LeaveRequestReviewDecision = 'approve' | 'reject';
 
 /**
@@ -315,16 +314,14 @@ export type LeaveRequestReviewDecision = 'approve' | 'reject';
  * shape (`id, leaveRequestId, reviewerId, stage, decision, note, createdAt`)
  * — that table exists in the DB (migration `20260101001800`) and the model
  * association (`LeaveRequest.hasMany(LeaveRequestReview, {as:'reviews'})`)
- * exists, but as of this pass NO REST endpoint actually serializes/exposes
+ * exists, but no REST endpoint exposes
  * it (`leaveRequest.service.ts`'s `REQUESTER_INCLUDE` only eager-loads
  * `requester`/`reviewer`, never `reviews`, and there is no
  * `/leave-requests/:id/reviews` route). `LeaveRequestDTO.reviewedById` /
  * `reviewedAt` / `reviewNote` are themselves only a denormalized pointer to
  * the LAST decision (CONTRACT.md §3.8), so a fully-approved request's
  * stage-1 (manager) reviewer identity is not recoverable via any current
- * endpoint. `ApprovalChainStepper.vue` renders around this limitation —
- * see its doc comment and this pass's HANDOFF for the recommended backend
- * follow-up.
+ * endpoint. `ApprovalChainStepper.vue` renders around this limitation.
  */
 export interface LeaveRequestReviewDTO {
   decision: LeaveRequestReviewDecision;
@@ -343,7 +340,7 @@ export interface LeaveBalanceDTO {
 }
 
 /**
- * `GET /leave-calendar` entry (CONTRACT.md §3.8/§11.2) — a structurally
+ * `GET /leave-calendar` entry (CONTRACT.md §3.8/§9.2) — a structurally
  * distinct, redacted projection, NOT a filtered `LeaveRequestDTO`.
  * `reason`/`reviewNote` are never present.
  */
@@ -371,12 +368,7 @@ export interface NotificationDTO {
   updatedAt: string;
 }
 
-// --- AI RAG code assistant (Phase 6 / Module 7 — `/api/v1/ai/*`) ---
-//
-// Hand-written against the fixed contract shapes given to this pass (the
-// backend implementer was building `api/CONTRACT.md`'s AI section in
-// parallel and hadn't landed it yet) — keep in sync with CONTRACT.md §AI
-// once that section exists, same as every other DTO in this file.
+// --- AI code assistant (`/api/v1/ai/*`, CONTRACT.md §3.12) ---
 
 /**
  * A single retrieved source-code chunk backing an AI answer. `documentId`
@@ -454,10 +446,3 @@ export interface AiStatusDTO {
 }
 
 // --- Health ---
-
-export interface HealthResponse {
-  status: string;
-  db: string;
-  uptimeSeconds: number;
-  timestamp: string;
-}

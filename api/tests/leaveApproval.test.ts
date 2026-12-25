@@ -7,8 +7,7 @@ import type { AuthedSession } from './helpers/factories';
 import { DEMO_USERS } from './helpers/demoUsers';
 
 /**
- * Modül 5 — two-stage leave approval chain (leaveRequest.service.ts),
- * mirrors the style of tests/messageFeatures.test.ts. Uses the seeded demo
+ * Two-stage leave approval chain (leaveRequest.service.ts). Uses the seeded demo
  * departments (Engineering has a manager, dev1; Support has none — see
  * src/database/seeders/20260101000100-demo-seed.js) rather than creating
  * new departments, since department creation is admin/hr-only and the seed

@@ -157,7 +157,7 @@ export async function getLeaveRequestById(
 }
 
 /**
- * Two-stage approval chain (architecture doc §1):
+ * Two-stage approval chain (CONTRACT.md §3.8):
  *   pending          -> manager_approved | rejected   (department manager, OR hr/admin who skip the stage)
  *   manager_approved -> approved | rejected            (hr/admin only)
  * The resulting status is derived from (current status, reviewer's

@@ -12,8 +12,7 @@ import type { UserDTO } from '../../api/types';
  * `{firstName?, lastName?, avatarFileId?}` (CONTRACT.md §3.3), a
  * deliberately narrower surface than `admin/components/UserEditDialog.vue`
  * (role/status/department, `PATCH /users/:id`, admin/hr only). No avatar
- * field here — there's no avatar-upload widget anywhere in the app yet to
- * reuse, so that stays out of scope for this pass.
+ * field here: the app has no avatar-upload widget yet.
  */
 const props = defineProps<{ modelValue: boolean; user: UserDTO }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; updated: [] }>();

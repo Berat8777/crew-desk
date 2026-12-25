@@ -22,19 +22,3 @@ export function sendMessage(
 ): Promise<MessageDTO> {
   return http.post<MessageDTO>(`/channels/${channelId}/messages`, input).then((r) => r.data);
 }
-
-export function addReaction(messageId: string, emoji: string): Promise<MessageDTO> {
-  return http.put<MessageDTO>(`/messages/${messageId}/reactions`, { emoji }).then((r) => r.data);
-}
-
-export function removeReaction(messageId: string, emoji: string): Promise<MessageDTO> {
-  return http.delete<MessageDTO>(`/messages/${messageId}/reactions`, { query: { emoji } }).then((r) => r.data);
-}
-
-export function updateMessage(messageId: string, body: string): Promise<MessageDTO> {
-  return http.patch<MessageDTO>(`/messages/${messageId}`, { body }).then((r) => r.data);
-}
-
-export function deleteMessage(messageId: string): Promise<void> {
-  return http.delete(`/messages/${messageId}`).then(() => undefined);
-}

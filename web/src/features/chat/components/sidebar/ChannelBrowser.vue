@@ -20,12 +20,11 @@ const joiningId = ref<string | null>(null);
  * CONTRACT.md §3.5: `GET /channels` (even with `?type=public`) only ever
  * returns channels the caller is ALREADY a member of — there is no backend
  * endpoint to discover public channels the caller hasn't joined. This still
- * calls the closest real endpoint (offset-paginated, per the task brief)
+ * calls the closest real endpoint (offset-paginated)
  * and filters out already-joined channels client-side, but given the above
  * that filter will typically leave the list empty against the current API.
- * Documented as a contract gap in the implementation handoff, not silently
- * worked around — the UI (list + join button) is built to spec and will
- * work the moment a real "discover" endpoint exists.
+ * The list and join button will work as soon as a "discover" endpoint
+ * exists.
  */
 async function load(): Promise<void> {
   loading.value = true;

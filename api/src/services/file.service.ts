@@ -34,7 +34,7 @@ export function toFileDTO(file: InstanceType<typeof File>): FileDTO {
 }
 
 /**
- * Upload proxy flow (architecture doc §5): multer hands us a memory buffer
+ * Upload proxy flow (docs/architecture.md §5): multer hands us a memory buffer
  * -> magic-byte sniff -> MinIO putObject -> synchronous thumbnail for
  * images -> File row. `file-type` is ESM-only from v17 onward, so it's
  * loaded via dynamic import() from this CommonJS module.

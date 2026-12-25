@@ -19,7 +19,7 @@ export interface PickedAsset {
  * Deliberately over `fetch`, not XHR-with-progress like web's
  * `uploadFileWithProgress` — chat image/file attachments in this app are
  * small enough (MAX_UPLOAD_SIZE_MB, CONTRACT.md §7) that a bare spinner is
- * an acceptable simplification for this pass.
+ * enough.
  */
 export async function uploadFile(
   asset: PickedAsset,

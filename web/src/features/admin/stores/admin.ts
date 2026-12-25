@@ -16,8 +16,8 @@ const USERS_PAGE_SIZE = 20;
 
 /**
  * Paginated user table state + filters, department list, and the pieces
- * `AdminOverviewView` derives cheap counters from — no dedicated backend
- * stats endpoint (the architect explicitly ruled that out this phase).
+ * `AdminOverviewView` derives cheap counters from — there is no
+ * dedicated backend stats endpoint.
  */
 export const useAdminStore = defineStore('admin', () => {
   const users = ref<UserDTO[]>([]);

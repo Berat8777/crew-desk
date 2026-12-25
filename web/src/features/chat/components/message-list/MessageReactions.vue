@@ -13,7 +13,7 @@ const emit = defineEmits<{ toggle: [emoji: string] }>();
 // Deliberately NOT trusting `reaction.reactedByMe` here — it's only accurate
 // on REST responses; anything that arrived via the `reaction:added`/
 // `reaction:removed` socket broadcast always has it `false`
-// (CONTRACT.md §3.6/§9). Checking `userIds` against the local user id is the
+// (CONTRACT.md §3.6/§9.1). Checking `userIds` against the local user id is the
 // reliable path the contract itself recommends.
 const visible = computed(() => props.reactions.filter((r) => r.count > 0));
 

@@ -5,7 +5,7 @@ import { authenticate } from '../middleware/authenticate';
 
 /**
  * `GET /leave-calendar` — a dedicated top-level route (NOT nested under
- * `/leave-requests`) per the architect's design, since it returns a
+ * `/leave-requests`), since it returns a
  * structurally distinct, redacted projection rather than a leave-request
  * list. See leaveRequest.service.ts::getLeaveCalendar().
  */

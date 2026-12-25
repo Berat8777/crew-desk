@@ -2,11 +2,10 @@
 /**
  * Search-as-you-type user picker — mirrors
  * `features/boards/components/AssigneePicker.vue`'s exact pattern
- * (`usersApi.listUsers({ q, pageSize: 8 })`, 150ms debounce) per the
- * architect's call to reuse that prior art rather than adding a "list all
- * users" store action. A separate component (not a direct import of
- * AssigneePicker) since that lives in the boards feature, which this pass
- * was told not to touch/couple to, and its prop type (`TicketPersonDTO`)
+ * (`usersApi.listUsers({ q, pageSize: 8 })`, 150ms debounce) rather than
+ * loading every user. A separate component (not a direct import of
+ * AssigneePicker) because features don't import each other's components, and
+ * AssigneePicker's prop type (`TicketPersonDTO`)
  * doesn't carry `email`, which this picker's caller (`DepartmentDialog`)
  * wants to show for disambiguation.
  */

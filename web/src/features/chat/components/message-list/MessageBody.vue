@@ -5,7 +5,7 @@ import { useUsersStore } from '../../../../stores/users';
 
 /**
  * Renders linkified URLs and Slack-style `<@uuid>` mention tokens as styled
- * "@DisplayName" chips (task brief mention format — CONTRACT.md §9 point 7:
+ * "@DisplayName" chips (CONTRACT.md §9.1:
  * the server never parses this, it's 100% client-side). Unresolved mentions
  * (fetch failed / user doesn't exist) fall back to the raw token.
  */

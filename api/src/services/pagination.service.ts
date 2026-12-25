@@ -5,7 +5,7 @@ import { BadRequestError } from '../utils/errors';
 /**
  * Offset pagination — used for every list endpoint EXCEPT message history,
  * which uses cursor/keyset pagination instead (services/message.service.ts).
- * See architecture doc §1.5 for the rationale behind having two standards.
+ * See docs/architecture.md §1.5 for why there are two.
  */
 export interface PaginationParams {
   page?: number;

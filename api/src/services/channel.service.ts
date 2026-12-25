@@ -139,9 +139,8 @@ export async function listMembers(userId: string, channelId: string) {
 
 /**
  * Creates a channel. For `type: 'dm'`, `memberIds` may hold 2+ other users
- * (group DM — architecture doc's open question #3: group DM is in scope,
- * modeled as an ordinary `dm` channel with >2 members instead of a
- * separate type).
+ * — a group DM is an ordinary `dm` channel with more than two members, not
+ * a separate type.
  */
 export async function createChannel(
   creatorId: string,
@@ -243,8 +242,8 @@ export async function archiveChannel(actorId: string, actorRole: string, channel
 
 /**
  * Finds an existing DM/group-DM channel with exactly this set of members,
- * if one exists — best-effort de-dup (architecture doc §7 accepts DM
- * duplication as a low-priority race-condition risk, not fully solved).
+ * if one exists — best-effort de-dup: two simultaneous requests can still
+ * race and create a duplicate (docs/architecture.md §7).
  */
 export async function findExistingDmChannel(memberIds: string[]): Promise<InstanceType<typeof Channel> | null> {
   const sorted = [...memberIds].sort();
@@ -267,10 +266,8 @@ export async function findExistingDmChannel(memberIds: string[]): Promise<Instan
 }
 
 /**
- * `POST /channels/dm` — get-or-create. Routes `findExistingDmChannel` (which
- * previously existed but had no REST endpoint, architecture doc §7 "DM
- * channel de-duplication" risk) so callers no longer need their own
- * best-effort "does this DM already exist" check client-side.
+ * `POST /channels/dm` — get-or-create, so clients don't need their own
+ * "does this DM already exist" check.
  */
 export async function getOrCreateDmChannel(
   callerId: string,

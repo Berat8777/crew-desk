@@ -5,7 +5,7 @@ import path from 'path';
 import { walkRepoFiles } from '../src/services/ai/fileWalker';
 
 /**
- * Security-critical guarantee (Module 7 plan §5): `.env`/`.env.*`/`*.pem`/
+ * Security-critical guarantee: `.env`/`.env.*`/`*.pem`/
  * `*.key`/`*.p12`/`id_rsa*` are NEVER indexed, hard-coded, not
  * env-overridable. This test proves it against a real temp directory rather
  * than just eyeballing the regex in fileWalker.ts.

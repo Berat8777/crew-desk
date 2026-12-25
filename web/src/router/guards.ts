@@ -34,11 +34,7 @@ export const authGuard: NavigationGuardWithThis<undefined> = (to): true | RouteL
  * unauthenticated hit on a role-gated route gets redirected to /login by
  * authGuard first, never reaching this one).
  *
- * Not exercised by any route this phase (`/boards` is open to all
- * authenticated roles) but must work correctly now — the next phase's
- * `/admin` routes will set `meta.roles: ['admin']` and depend on this.
- * Redirects to `/chat` rather than a dedicated 403 view, matching the
- * "keep it simple" call in the task brief.
+ * Redirects to `/chat` rather than a dedicated 403 view.
  */
 export const roleGuard: NavigationGuardWithThis<undefined> = (to): true | RouteLocationRaw => {
   const roles = to.meta.roles;

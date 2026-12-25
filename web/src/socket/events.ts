@@ -95,7 +95,7 @@ export interface ReactionRemovedEvent {
 }
 
 /**
- * Tickets have no per-user visibility restriction (CONTRACT.md §1.4/§9.5),
+ * Tickets have no per-user visibility restriction (CONTRACT.md §9.1),
  * so `ticket:created`/`ticket:updated`/`ticket:deleted` broadcast org-wide
  * (`io.emit`, same precedent as `presence:update`) rather than to a
  * channel/user room — every connected client receives every ticket event.
@@ -113,11 +113,11 @@ export interface TicketDeletedEvent {
 }
 
 /**
- * AI RAG code assistant (Phase 6 / Module 7) — server-only events, no new
+ * AI code assistant — server-only events, no
  * client -> server events. `queryId` ties every event in one answer's
  * lifecycle together; `messageId` (only present when the query was asked
  * inside a channel via the `@ai` bot) additionally ties it to the chat
- * message being streamed into, per CONTRACT-given shapes.
+ * message being streamed into.
  */
 export interface AiAnswerStartEvent {
   queryId: string;

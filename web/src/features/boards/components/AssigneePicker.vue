@@ -8,8 +8,7 @@ import type { TicketPersonDTO, UserDTO } from '../../../api/types';
 /**
  * Search-as-you-type against `GET /users?q=` (CONTRACT.md §3.3) — mirrors
  * `MentionAutocomplete.vue`'s exact pattern (`usersApi.listUsers({ q,
- * pageSize: 8 })`, 150ms debounce) rather than a "list all users" store
- * action, per the architect's explicit call to reuse that prior art.
+ * pageSize: 8 })`, 150ms debounce) rather than loading every user.
  */
 const props = defineProps<{ assignee: TicketPersonDTO | null }>();
 const emit = defineEmits<{ assign: [userId: string | null] }>();

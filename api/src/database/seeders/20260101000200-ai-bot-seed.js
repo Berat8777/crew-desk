@@ -12,7 +12,7 @@ const AI_BOT_USER_ID = '00000000-0000-4000-8000-00000000a1a1';
 const BCRYPT_ROUNDS = Number(process.env.BCRYPT_ROUNDS) || 12;
 
 /**
- * Idempotent upsert of the `@ai` bot user (Module 7) — safe to run multiple
+ * Idempotent upsert of the `@ai` bot user — safe to run multiple
  * times (`ON CONFLICT DO NOTHING`/`DO UPDATE`), unlike the plain
  * `bulkInsert` the original demo seeder uses, since this seeder may need to
  * run against a DB where the main demo seed already executed.

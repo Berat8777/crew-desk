@@ -4,7 +4,7 @@ import { logger } from '../../utils/logger';
 /**
  * `@huggingface/transformers` is ESM-only — loaded via dynamic `import()`
  * from this CommonJS module, same pattern as `file-type` in
- * services/file.service.ts (see CONTRACT.md §9 deviation #2).
+ * services/file.service.ts (CONTRACT.md §9.1).
  */
 type FeatureExtractionPipeline = (
   texts: string[],
@@ -44,10 +44,6 @@ function loadPipeline(): Promise<FeatureExtractionPipeline | null> {
     })();
   }
   return pipelinePromise;
-}
-
-export async function embeddingsAvailable(): Promise<boolean> {
-  return (await loadPipeline()) !== null;
 }
 
 const BATCH_SIZE = 16;

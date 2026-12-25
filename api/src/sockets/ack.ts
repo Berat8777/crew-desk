@@ -3,7 +3,7 @@ import { logger } from '../utils/logger';
 
 /**
  * Client-initiated socket events reply via an ack callback shaped like
- * `{success, data|error}` — see architecture doc §4. This is the socket
+ * `{success, data|error}` — the socket
  * equivalent of utils/response.ts's REST envelope.
  */
 export interface AckSuccess<T> {
@@ -15,8 +15,6 @@ export interface AckFailure {
   success: false;
   error: { code: string; message: string };
 }
-
-export type AckResponse<T> = AckSuccess<T> | AckFailure;
 
 export function ackSuccess<T>(data: T): AckSuccess<T> {
   return { success: true, data };

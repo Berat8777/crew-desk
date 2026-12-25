@@ -29,7 +29,7 @@ export interface TokenPair {
 let cachedOrganizationId: string | null = null;
 
 /**
- * Single-tenant deployment (architecture doc, open question #1): there is
+ * Single-tenant deployment: there is
  * exactly one seeded Organization row. Cached after first lookup instead of
  * threading an orgId through every call site.
  */
@@ -68,8 +68,8 @@ export async function registerUser(input: {
 
   // Self-registration always lands as a plain `employee` — elevated roles
   // are granted later via the admin-only user management endpoints, never
-  // chosen by the registrant. `status` starts `active` (no invite/approval
-  // step is specified for Module 1).
+  // chosen by the registrant. `status` starts `active`: there is no
+  // invite/approval step.
   const user = await User.create({
     email,
     passwordHash,
@@ -125,7 +125,7 @@ export async function login(
   const user = await User.scope('withPassword').findOne({ where: { email: normalizedEmail } });
 
   // Same error for "no such user" and "wrong password" — don't leak which one it was.
-  // The `@ai` bot user (Module 7, utils/constants.ts::AI_BOT_USER_ID) has no
+  // The `@ai` bot user (utils/constants.ts::AI_BOT_USER_ID) has no
   // real credentials and must never be able to log in — rejected with the
   // same generic message so its existence isn't distinguishable either.
   if (!user || user.isBot || !(await bcrypt.compare(password, user.passwordHash))) {
@@ -144,7 +144,7 @@ export async function login(
 }
 
 /**
- * Refresh rotation + reuse detection (architecture doc §3). A refresh token
+ * Refresh rotation + reuse detection (docs/architecture.md §3). A refresh token
  * can only ever be used once: using it issues a new one and marks the old
  * row `revoked_at` + `replaced_by_token_id`. If a token whose
  * `replaced_by_token_id` is already set gets presented again, that's proof

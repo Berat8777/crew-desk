@@ -22,10 +22,6 @@ export function listLeaveRequests(params?: {
     .then((r) => ({ items: r.data, meta: r.meta as PaginationMeta }));
 }
 
-export function getLeaveRequest(id: string): Promise<LeaveRequestDTO> {
-  return http.get<LeaveRequestDTO>(`/leave-requests/${id}`).then((r) => r.data);
-}
-
 export function createLeaveRequest(input: {
   type: LeaveRequestType;
   startDate: string;

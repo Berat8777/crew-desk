@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import * as usersApi from '../api/endpoints/users';
 import type { UserDTO } from '../api/types';
 
-/** Thinner for this pass — a simple id-keyed cache, filled on demand. */
+/** Id-keyed user cache, filled on demand. */
 export const useUsersStore = defineStore('users', () => {
   const byId = ref<Map<string, UserDTO>>(new Map());
 

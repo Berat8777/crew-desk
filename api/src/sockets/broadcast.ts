@@ -4,8 +4,7 @@ import type { MessageDTO } from '../services/message.service';
 /**
  * Centralized emit helpers so the REST layer (message.controller.ts) and
  * the socket layer (handlers/message.handler.ts) broadcast the exact same
- * event names/payload shapes — see architecture doc §4 "mesaj yaratma
- * tekilleştirmesi". Deliberately takes `io` as a parameter rather than
+ * event names/payload shapes. Deliberately takes `io` as a parameter rather than
  * importing sockets/index's getIo() here, so this module has no import-time
  * dependency on the sockets bootstrap (avoids a require() cycle with
  * services/message.service.ts, which callers on both sides also import).
@@ -58,9 +57,8 @@ export function broadcastReactionRemoved(
 
 /**
  * Tickets have no per-user visibility restriction (any authenticated user
- * can see any ticket, CONTRACT.md §1.4/§9.5), so these broadcast org-wide
- * via `io.emit` — same precedent `presence:update` already established
- * (CONTRACT.md §9.6), rather than a per-user/per-channel room.
+ * can see any ticket, CONTRACT.md §9.1), so these broadcast org-wide
+ * via `io.emit` — like `presence:update` — rather than a per-user/per-channel room.
  */
 export function broadcastTicketCreated(io: Server, ticket: unknown): void {
   io.emit('ticket:created', { ticket });
@@ -75,7 +73,7 @@ export function broadcastTicketDeleted(io: Server, ticketId: string): void {
 }
 
 /**
- * AI RAG code assistant (Module 7) events. Unlike the helpers above, these
+ * AI code assistant events. Unlike the helpers above, these
  * are emitted directly by services/ai/aiQuery.service.ts's injected `emit`
  * callback and services/ai/aiMention.service.ts (both target
  * `channel:{id}`/`user:{id}` rooms themselves), and by controllers/ai.controller.ts

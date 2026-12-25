@@ -38,7 +38,7 @@ export type LeaveRequestReviewStage = (typeof LEAVE_REQUEST_REVIEW_STAGES)[numbe
 export const LEAVE_REQUEST_REVIEW_DECISIONS = ['approve', 'reject'] as const;
 export type LeaveRequestReviewDecision = (typeof LEAVE_REQUEST_REVIEW_DECISIONS)[number];
 
-/** Only this leave type deducts against `LeaveBalance.entitledDays` (architect's assumption). */
+/** Only this leave type deducts against `LeaveBalance.entitledDays`. */
 export const LEAVE_TYPE_DEDUCTS_ENTITLEMENT: LeaveRequestType = 'annual';
 
 export const TICKET_STATUSES = ['open', 'in_progress', 'resolved', 'closed'] as const;
@@ -50,13 +50,7 @@ export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
 export const RSVP_STATUSES = ['invited', 'accepted', 'declined', 'tentative'] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
-/** Roles allowed to review/approve/reject leave requests. */
-export const LEAVE_REVIEWER_ROLES: UserRole[] = ['hr', 'admin'];
-
-/** Access token lifetime in seconds — kept in sync with JWT_ACCESS_EXPIRES_IN for docs/UI hints. */
-export const ACCESS_TOKEN_HINT_SECONDS = 15 * 60;
-
-// --- AI RAG code assistant (Module 7) ---
+// --- AI code assistant (RAG) ---
 
 /**
  * Fixed id of the `@ai` bot user — seeded idempotently (see database/seeders),

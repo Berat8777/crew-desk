@@ -3,8 +3,8 @@ import { env } from '../config/env';
 
 /**
  * Memory storage — the buffer never touches disk. We forward it straight to
- * MinIO (architecture doc §1.2: API proxies the upload, clients never talk
- * to MinIO directly).
+ * MinIO: the API proxies the upload, clients never write to MinIO directly
+ * (docs/architecture.md §1.2).
  */
 export const upload = multer({
   storage: multer.memoryStorage(),

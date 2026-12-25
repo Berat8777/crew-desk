@@ -2,8 +2,6 @@ import { getSocket } from './connection';
 import { ApiError } from '../api/errors';
 import type {
   AckResponse,
-  ChannelJoinPayload,
-  ChannelLeavePayload,
   MessageReadPayload,
   MessageSendPayload,
   TypingPayload,
@@ -42,14 +40,6 @@ function emitWithAck<TPayload, TData>(event: string, payload: TPayload): Promise
       }
     });
   });
-}
-
-export function emitChannelJoin(payload: ChannelJoinPayload): Promise<{ channelId: string }> {
-  return emitWithAck('channel:join', payload);
-}
-
-export function emitChannelLeave(payload: ChannelLeavePayload): Promise<{ channelId: string }> {
-  return emitWithAck('channel:leave', payload);
 }
 
 export function emitMessageSend(payload: MessageSendPayload): Promise<MessageDTO> {

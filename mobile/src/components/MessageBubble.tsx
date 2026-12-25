@@ -44,8 +44,8 @@ export function MessageBubble({ message, isOwn }: { message: ClientMessage; isOw
 
 /**
  * Fetches a short-lived presigned URL on demand (CONTRACT.md §3.7 —
- * `GET /files/:id`, no persistent public URL exists). Deliberately simple
- * (no caching layer) for this pass's scope.
+ * `GET /files/:id`, no persistent public URL exists). There is no
+ * caching layer.
  */
 function ImageAttachment({ fileId }: { fileId: string }) {
   return (

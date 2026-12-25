@@ -98,7 +98,7 @@ export function initEventBridge(): void {
     useTicketsStore().applyTicketDeleted(ticketId);
   });
 
-  // AI RAG code assistant (Phase 6 / Module 7) — server-only events, see
+  // AI code assistant — server-only events, see
   // socket/events.ts for payload shapes.
   socket.on('ai:answer:start', (payload) => {
     useAiStore().handleAnswerStart(payload);

@@ -24,7 +24,7 @@ const senderName = computed(() => {
   return sender ? `${sender.firstName} ${sender.lastName}` : 'Unknown user';
 });
 
-/** `@ai` bot user (Phase 6 / Module 7, CONTRACT.md UserDTO.isBot) — shows a small "BOT" badge next to the sender name. */
+/** `@ai` bot user (`UserDTO.isBot`) — shows a small "BOT" badge next to the sender name. */
 const isBotSender = computed(() => props.messages[0]?.sender?.isBot === true);
 </script>
 

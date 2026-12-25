@@ -5,7 +5,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from './events';
 export type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 /**
- * Pure transport — no vue/pinia import (project rule). Anything
+ * Pure transport — no vue/pinia import. Anything
  * that needs to react to socket lifecycle by touching Pinia stores (resync
  * on reconnect, event -> store dispatch) belongs in socket/eventBridge.ts,
  * which attaches its own listeners to the socket this module hands out.

@@ -21,7 +21,7 @@ function tryGetIo() {
   }
 }
 
-export async function status(req: Request, res: Response): Promise<void> {
+export async function status(_req: Request, res: Response): Promise<void> {
   const aiStatus = await aiService.getAiStatus();
   sendSuccess(res, aiStatus);
 }

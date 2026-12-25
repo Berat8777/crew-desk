@@ -125,7 +125,7 @@ export async function toMessageDTO(message: InstanceType<typeof Message>, viewer
 /**
  * Single entry point for message creation — called from both the REST
  * `POST /channels/:id/messages` handler and the `message:send` socket
- * handler (architecture doc §4 "mesaj yaratma tekilleştirmesi"). Real-time
+ * handler. Real-time
  * fan-out (`message:new`) is done by the caller, not here, so this module
  * has no dependency on the sockets layer.
  */
@@ -345,7 +345,7 @@ export async function markRead(
 /**
  * Adds `userId`'s reaction to a message — idempotent: reacting with an emoji
  * already on record for this (message, user) pair is a no-op success rather
- * than a conflict, per the product spec. Caller must be a member of the
+ * than a conflict. Caller must be a member of the
  * message's channel, same check `createMessage` uses.
  */
 export async function addReaction(
@@ -386,8 +386,8 @@ export async function removeReaction(
 }
 
 /**
- * `GET /messages/search` — Postgres `ILIKE '%term%'` on message body (v1,
- * no tsvector column — out of scope per the spec). Scoped to channels the
+ * `GET /messages/search` — Postgres `ILIKE '%term%'` on message body
+ * (no tsvector column). Scoped to channels the
  * caller belongs to; `channelId` narrows to just that one (membership
  * re-checked). Reuses pagination.service's offset paginate() since this is
  * just a filtered query on Message's own attributes, not a cross-table

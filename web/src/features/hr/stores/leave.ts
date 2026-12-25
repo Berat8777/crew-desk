@@ -79,7 +79,7 @@ async function leaveRequestFromNotification(notification: NotificationDTO): Prom
 
 /**
  * One store for the whole HR domain (my requests, the approvals queue,
- * balance, team calendar) per the architect's design — not split into
+ * balance, team calendar) — not split into
  * per-concern stores like the boards feature's tickets/ticketComments
  * split, since these four concerns are read together on the same 3 pages.
  */
@@ -148,7 +148,7 @@ export const useLeaveStore = defineStore('leave', () => {
    * requests for privileged callers, so this merges the `pending` and
    * `manager_approved` pages (hr/admin can act at both stages).
    *
-   * Plain department manager (not hr/admin): **confirmed backend gap** —
+   * Plain department manager (not hr/admin): **API limitation** —
    * `leaveRequest.service.ts::listLeaveRequests` always forces
    * `where.userId = callerId` for non-privileged callers regardless of any
    * `userId` query param, and `getLeaveRequestById`
@@ -166,8 +166,7 @@ export const useLeaveStore = defineStore('leave', () => {
    * means: (a) requests submitted during the current session work
    * correctly, (b) requests that predate the manager's current
    * notification history (e.g. seeded directly into the DB, or paginated
-   * out) will NOT appear. See this pass's HANDOFF for the recommended
-   * backend fix.
+   * out) will NOT appear.
    */
   async function fetchApprovalsQueue(): Promise<void> {
     const user = useAuthStore().user;

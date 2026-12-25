@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { defineStore } from 'pinia';
 
-/** Thinner for this pass — per-channel composer draft text, not yet wired to any composer UI. */
+/** Unsent composer text per channel/thread, kept in memory while switching between them. */
 export const useDraftsStore = defineStore('drafts', () => {
   const byChannel = ref<Map<string, string>>(new Map());
 

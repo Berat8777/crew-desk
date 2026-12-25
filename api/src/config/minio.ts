@@ -3,8 +3,8 @@ import { env } from './env';
 import { logger } from '../utils/logger';
 
 /**
- * Two separate MinIO client instances — see architecture doc §5 "Kritik
- * risk". The MinIO JS SDK bakes `endPoint`/`port` straight into any
+ * Two separate MinIO client instances — see docs/architecture.md
+ * §5. The MinIO JS SDK bakes `endPoint`/`port` straight into any
  * presigned URL it signs, so the client used to *generate* a presigned URL
  * must be configured with the endpoint that the requester (a browser /
  * Electron / Expo client on another machine) can actually reach.
@@ -15,7 +15,7 @@ import { logger } from '../utils/logger';
  * - `minioPublicClient`: used ONLY to sign presigned GET URLs. Never used
  *   to actually perform I/O — MINIO_PUBLIC_ENDPOINT may not even be
  *   reachable from this process (e.g. it's a LAN IP bound to this same
- *   machine, or a hostname only resolvable by other machines on demo day).
+ *   machine, or a hostname only other machines can resolve).
  */
 export const minioInternalClient = new Client({
   endPoint: env.minio.internalEndpoint,

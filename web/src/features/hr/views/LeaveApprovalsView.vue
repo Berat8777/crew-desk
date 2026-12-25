@@ -14,7 +14,7 @@ import type { LeaveRequestDTO } from '../../../api/types';
  * "Requires canReviewLeave-worthy role OR being a manager" is not a pure
  * `meta.roles` check (a department manager isn't a role, CONTRACT.md §3.4),
  * so access is verified here rather than solely in `router/guards.ts`
- * (per the task brief) — redirect to `/hr` if the user is neither hr/admin
+ * — redirect to `/hr` if the user is neither hr/admin
  * nor manages any department.
  */
 const router = useRouter();

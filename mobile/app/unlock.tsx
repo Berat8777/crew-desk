@@ -9,7 +9,7 @@ import { colors, fontFamily, fontSize, radii, spacing } from '../src/theme/theme
 /**
  * Shown when a session is persisted in SecureStore AND biometric unlock is
  * enabled for it (AuthContext status === 'locked'). Successful biometric
- * auth restores the app WITHOUT re-typing the password (task brief item 6);
+ * auth restores the app WITHOUT re-typing the password;
  * "Use password instead" drops back to a normal login, replacing whatever
  * session was locked (matches web/desktop's plain re-login semantics).
  */

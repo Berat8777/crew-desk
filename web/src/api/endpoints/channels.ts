@@ -38,20 +38,12 @@ export function joinChannel(channelId: string): Promise<unknown> {
   return http.post(`/channels/${channelId}/join`).then((r) => r.data);
 }
 
-export function leaveChannel(channelId: string): Promise<unknown> {
-  return http.post(`/channels/${channelId}/leave`).then((r) => r.data);
-}
-
 export function addMember(channelId: string, userId: string): Promise<ChannelMemberDTO> {
   return http.post<ChannelMemberDTO>(`/channels/${channelId}/members`, { userId }).then((r) => r.data);
 }
 
 export function removeMember(channelId: string, userId: string): Promise<void> {
   return http.delete(`/channels/${channelId}/members/${userId}`).then(() => undefined);
-}
-
-export function archiveChannel(channelId: string): Promise<unknown> {
-  return http.post(`/channels/${channelId}/archive`).then((r) => r.data);
 }
 
 export function listAttachments(

@@ -32,12 +32,11 @@ const aiStore = useAiStore();
 const toast = useToast();
 
 /**
- * `@ai` bot answer actively streaming into this message (Phase 6 / Module
- * 7) — `ai:answer:start`/`delta` key `streamingByMessageId` by this exact
+ * `@ai` bot answer actively streaming into this message — `ai:answer:start`/`delta` key `streamingByMessageId` by this exact
  * message id (eventBridge.ts -> stores/ai.ts), and `ai:answer:done` deletes
  * the entry so this falls back to the finalized `message.body` again.
  *
- * Simplification (noted for review): while streaming, this renders as plain
+ * Simplification: while streaming, this renders as plain
  * text with a trailing caret instead of running the buffer through
  * MessageBody's mention-chip/link parsing — a partial `<@uuid>` token mid-
  * stream would render as broken/unresolved markup, so plain text avoids

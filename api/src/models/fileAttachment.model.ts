@@ -4,10 +4,10 @@ import { File } from './file.model';
 import { ATTACHABLE_TYPES, AttachableType } from '../utils/constants';
 
 /**
- * Polymorphic join table (architecture doc §1.4). No DB-level FK on
- * (attachableType, attachableId) — cascade delete of orphaned rows is
- * handled at the application layer (Sequelize hooks on the owning models),
- * not by Postgres.
+ * Polymorphic join table (docs/architecture.md §1.4). No DB-level FK on
+ * (attachableType, attachableId), so rows outlive a deleted target; access
+ * checks re-load the target, so a leftover row grants nothing
+ * (authz.service.ts::canReadAttachment).
  */
 export class FileAttachment extends Model<InferAttributes<FileAttachment>, InferCreationAttributes<FileAttachment>> {
   declare id: CreationOptional<string>;

@@ -110,7 +110,7 @@ export const env = {
 
   logLevel: optional('LOG_LEVEL', 'info'),
 
-  // --- AI RAG code assistant (Module 7) — ALL optional, server boots with none set. ---
+  // --- AI code assistant (RAG) — all optional, the server boots with none set. ---
   ai: {
     anthropicApiKey: optional('ANTHROPIC_API_KEY', ''),
     anthropicModel: optional('ANTHROPIC_MODEL', 'claude-sonnet-4-5'),
@@ -140,5 +140,3 @@ export const env = {
     rateLimitWindowMs: optionalInt('AI_RATE_LIMIT_WINDOW_MS', 60_000),
   },
 };
-
-export type Env = typeof env;
