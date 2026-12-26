@@ -10,6 +10,7 @@ import {
   nativeImage,
   protocol,
   screen,
+  shell,
   type NativeImage,
 } from 'electron';
 import { clampToVisibleArea, loadWindowState, saveWindowState, type WindowState } from './windowState';
@@ -72,6 +73,27 @@ const MIME_TYPES: Record<string, string> = {
   '.map': 'application/json',
 };
 
+/**
+ * Sent with index.html in the packaged app. Scripts come from the bundle only,
+ * so injected markup can't run code. The API and MinIO addresses are chosen at
+ * build time and may be plain http on a LAN, hence the broad connect/img-src.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob: http: https:",
+  "connect-src 'self' http: https: ws: wss:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-src 'none'",
+].join('; ');
+
+function htmlHeaders(): Record<string, string> {
+  return { 'content-type': 'text/html', 'content-security-policy': CONTENT_SECURITY_POLICY };
+}
+
 function mimeTypeFor(filePath: string): string {
   return MIME_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
 }
@@ -105,11 +127,12 @@ function registerAppProtocol(): void {
 
     try {
       const data = await fs.promises.readFile(resolved);
-      return new Response(data, { headers: { 'content-type': mimeTypeFor(resolved) } });
+      const type = mimeTypeFor(resolved);
+      return new Response(data, { headers: type === 'text/html' ? htmlHeaders() : { 'content-type': type } });
     } catch {
       try {
         const fallback = await fs.promises.readFile(path.join(distDir, 'index.html'));
-        return new Response(fallback, { headers: { 'content-type': 'text/html' } });
+        return new Response(fallback, { headers: htmlHeaders() });
       } catch (err) {
         return new Response(`web/dist not built or not found at ${distDir}: ${String(err)}`, { status: 500 });
       }
@@ -135,6 +158,16 @@ function persistCurrentWindowState(win: BrowserWindow): void {
   saveWindowState(app.getPath('userData'), state);
 }
 
+function isAppUrl(url: string): boolean {
+  const { protocol: scheme, host, origin } = new URL(url);
+  return app.isPackaged ? scheme === `${APP_SCHEME}:` && host === APP_HOST : origin === new URL(DEV_SERVER_URL).origin;
+}
+
+/** Web links only: `openExternal` would also launch whatever handles file:, smb: or a custom scheme. */
+function openInBrowser(url: string): void {
+  if (URL.canParse(url) && ['http:', 'https:'].includes(new URL(url).protocol)) void shell.openExternal(url);
+}
+
 function createWindow(): BrowserWindow {
   const saved = loadWindowState(app.getPath('userData'));
   const state = clampToVisibleArea(saved, screen.getAllDisplays());
@@ -158,9 +191,17 @@ function createWindow(): BrowserWindow {
 
   win.once('ready-to-show', () => win.show());
 
-  // Block window.open()/target=_blank popups — this is an internal single-
-  // window app, nothing needs a second BrowserWindow.
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Links in messages and file downloads are target=_blank. They open in the
+  // user's browser; this window only ever shows the app itself.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    openInBrowser(url);
+    return { action: 'deny' };
+  });
+  win.webContents.on('will-navigate', (event, url) => {
+    if (isAppUrl(url)) return;
+    event.preventDefault();
+    openInBrowser(url);
+  });
 
   let persistTimer: NodeJS.Timeout | null = null;
   const schedulePersist = () => {
