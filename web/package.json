@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@crewdesk/design-system": "*",
-    "pinia": "^2.3.1",
+    "pinia": "^4.1.1",
     "socket.io-client": "^4.8.3",
     "vue": "^3.5.40",
     "vue-router": "^4.5.0"
