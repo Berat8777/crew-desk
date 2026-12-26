@@ -1,5 +1,6 @@
 import { body, param, query } from 'express-validator';
 import { validate } from '../middleware/validate';
+import { isValidDateOnly } from '../utils/dates';
 import { LEAVE_REQUEST_STATUSES, LEAVE_REQUEST_TYPES } from '../utils/constants';
 
 export const leaveRequestIdParamValidator = [param('id').isUUID(), validate];
@@ -14,20 +15,18 @@ export const listLeaveRequestsValidator = [
   validate,
 ];
 
-const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
 export const createLeaveRequestValidator = [
   body('type').isIn(LEAVE_REQUEST_TYPES),
-  body('startDate').matches(DATE_ONLY_PATTERN).withMessage('startDate must be a "YYYY-MM-DD" date'),
-  body('endDate').matches(DATE_ONLY_PATTERN).withMessage('endDate must be a "YYYY-MM-DD" date'),
-  body('reason').optional({ nullable: true }).isString(),
+  body('startDate').custom(isValidDateOnly).withMessage('startDate must be a real "YYYY-MM-DD" date'),
+  body('endDate').custom(isValidDateOnly).withMessage('endDate must be a real "YYYY-MM-DD" date'),
+  body('reason').optional({ nullable: true }).isString().isLength({ max: 2000 }),
   validate,
 ];
 
 export const reviewLeaveRequestValidator = [
   param('id').isUUID(),
   body('decision').isIn(['approve', 'reject']),
-  body('reviewNote').optional({ nullable: true }).isString(),
+  body('reviewNote').optional({ nullable: true }).isString().isLength({ max: 2000 }),
   validate,
 ];
 
@@ -38,8 +37,8 @@ export const leaveBalanceQueryValidator = [
 ];
 
 export const leaveCalendarQueryValidator = [
-  query('from').matches(DATE_ONLY_PATTERN).withMessage('from must be a "YYYY-MM-DD" date'),
-  query('to').matches(DATE_ONLY_PATTERN).withMessage('to must be a "YYYY-MM-DD" date'),
+  query('from').custom(isValidDateOnly).withMessage('from must be a real "YYYY-MM-DD" date'),
+  query('to').custom(isValidDateOnly).withMessage('to must be a real "YYYY-MM-DD" date'),
   query('departmentId').optional().isUUID(),
   validate,
 ];

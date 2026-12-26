@@ -1,9 +1,10 @@
 import { Op } from 'sequelize';
 import { sequelize, Meeting, MeetingParticipant, User } from '../models';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
+import { assertCanViewMeeting } from './authz.service';
 import { paginate, PaginationParams } from './pagination.service';
 import { createNotification } from './notification.service';
-import type { RsvpStatus } from '../utils/constants';
+import type { RsvpStatus, UserRole } from '../utils/constants';
 
 const MEETING_INCLUDE = [
   { model: User, as: 'organizer', attributes: ['id', 'firstName', 'lastName', 'email'] },
@@ -94,21 +95,30 @@ export async function listMeetings(
     where.startTime = range;
   }
 
+  // Looked up first rather than as a `where` on the participants include,
+  // which would drop everyone but the caller from the returned list.
+  const invitations = await MeetingParticipant.findAll({ where: { userId }, attributes: ['meetingId'] });
+  const meetingIds = invitations.map((p) => p.meetingId);
+
   return paginate(
     Meeting,
     params,
     {
-      include: [
-        ...MEETING_INCLUDE,
-        { model: MeetingParticipant, as: 'participants', attributes: [], where: { userId }, required: true },
-      ],
+      where: { ...where, id: { [Op.in]: meetingIds } },
+      include: MEETING_INCLUDE,
     },
     'startTime',
   );
 }
 
-export async function getMeetingById(id: string): Promise<InstanceType<typeof Meeting>> {
-  return getOrThrow(id);
+export async function getMeetingById(
+  userId: string,
+  role: UserRole,
+  id: string,
+): Promise<InstanceType<typeof Meeting>> {
+  const meeting = await getOrThrow(id);
+  await assertCanViewMeeting(id, userId, role);
+  return meeting;
 }
 
 export async function respondToMeeting(

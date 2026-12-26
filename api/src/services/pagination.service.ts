@@ -18,9 +18,22 @@ export interface PaginationParams {
 const MAX_PAGE_SIZE = 100;
 const DEFAULT_PAGE_SIZE = 20;
 
+// Keeps `offset` inside what Postgres accepts as a bigint.
+const MAX_PAGE = 1_000_000;
+
+/** Values below 1 are clamped in paginate(); this only rejects what isn't a usable number. */
+function parseInteger(value: unknown, name: string): number | undefined {
+  if (value === undefined || value === '') return undefined;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed > MAX_PAGE) {
+    throw new BadRequestError(`${name} must be an integer up to ${MAX_PAGE}`);
+  }
+  return parsed;
+}
+
 export function parsePaginationQuery(query: Record<string, unknown>): PaginationParams {
-  const page = query.page ? Number(query.page) : undefined;
-  const pageSize = query.pageSize ? Number(query.pageSize) : undefined;
+  const page = parseInteger(query.page, 'page');
+  const pageSize = parseInteger(query.pageSize, 'pageSize');
   const sort = typeof query.sort === 'string' ? query.sort : undefined;
   const order = query.order === 'DESC' || query.order === 'desc' ? 'DESC' : query.order ? 'ASC' : undefined;
   const q = typeof query.q === 'string' ? query.q : undefined;

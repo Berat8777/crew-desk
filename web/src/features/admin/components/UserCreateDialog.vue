@@ -117,7 +117,7 @@ async function onSubmit(): Promise<void> {
 
       <label class="user-create-dialog__field">
         <span>Temporary password</span>
-        <PhInput v-model="password" type="password" placeholder="At least 8 characters" />
+        <PhInput v-model="password" type="password" placeholder="8 to 72 characters" />
       </label>
 
       <div class="user-create-dialog__row">

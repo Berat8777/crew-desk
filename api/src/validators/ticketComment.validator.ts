@@ -12,14 +12,14 @@ export const listTicketCommentsValidator = [
 
 export const createTicketCommentValidator = [
   param('id').isUUID(),
-  body('body').isString().trim().notEmpty().withMessage('body is required'),
+  body('body').isString().trim().notEmpty().withMessage('body is required').isLength({ max: 20_000 }),
   validate,
 ];
 
 export const updateTicketCommentValidator = [
   param('id').isUUID(),
   param('commentId').isUUID(),
-  body('body').isString().trim().notEmpty().withMessage('body is required'),
+  body('body').isString().trim().notEmpty().withMessage('body is required').isLength({ max: 20_000 }),
   validate,
 ];
 

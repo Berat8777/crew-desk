@@ -13,6 +13,9 @@ export type ChannelMemberRole = (typeof CHANNEL_MEMBER_ROLES)[number];
 export const MESSAGE_TYPES = ['text', 'system'] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
 
+/** Longer text belongs in a file. The bot's answers stay well below this (AI_CONTEXT/ANTHROPIC_MAX_TOKENS). */
+export const MAX_MESSAGE_LENGTH = 20_000;
+
 export const FILE_STATUSES = ['uploading', 'ready', 'failed'] as const;
 export type FileStatus = (typeof FILE_STATUSES)[number];
 

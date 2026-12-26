@@ -77,6 +77,40 @@ async function notifyFirstStageReviewer(
   await Promise.all(hrAdmins.map((u) => createNotification(u.id, 'leave_request_submitted', payload)));
 }
 
+/**
+ * Annual leave can't exceed what is left of the entitlement, in any year the
+ * range touches. Years without a LeaveBalance row are skipped: there is no
+ * recorded entitlement to compare with, so that call is left to HR.
+ */
+async function assertWithinEntitlement(
+  userId: string,
+  request: { id?: string; type: LeaveRequestType; startDate: string; endDate: string },
+): Promise<void> {
+  if (request.type !== LEAVE_TYPE_DEDUCTS_ENTITLEMENT) return;
+
+  for (const { year, businessDays } of splitBusinessDaysByYear(request.startDate, request.endDate)) {
+    const balance = await LeaveBalance.findOne({ where: { userId, year, type: request.type } });
+    if (!balance) continue;
+    const others = await LeaveRequest.findAll({
+      where: {
+        userId,
+        type: request.type,
+        status: { [Op.in]: LEAVE_REQUEST_ACTIVE_STATUSES },
+        startDate: { [Op.lte]: `${year}-12-31` },
+        endDate: { [Op.gte]: `${year}-01-01` },
+        ...(request.id ? { id: { [Op.ne]: request.id } } : {}),
+      },
+    });
+    const taken = sumBusinessDaysByType(others, year).get(request.type) ?? 0;
+    const remaining = Number(balance.entitledDays) + Number(balance.carriedOverDays) - taken;
+    if (businessDays > remaining) {
+      throw new BadRequestError(
+        `Only ${Math.max(0, remaining)} annual leave days are left for ${year}, ${businessDays} were requested`,
+      );
+    }
+  }
+}
+
 export async function createLeaveRequest(
   userId: string,
   input: { type: LeaveRequestType; startDate: string; endDate: string; reason?: string },
@@ -96,6 +130,8 @@ export async function createLeaveRequest(
   if (overlapping) {
     throw new BadRequestError('This date range overlaps an existing leave request');
   }
+
+  await assertWithinEntitlement(userId, input);
 
   const { managerId, autoSkip } = await resolveFirstStageReviewer(userId);
 
@@ -160,6 +196,7 @@ export async function getLeaveRequestById(
  * Two-stage approval chain (CONTRACT.md §3.8):
  *   pending          -> manager_approved | rejected   (department manager, OR hr/admin who skip the stage)
  *   manager_approved -> approved | rejected            (hr/admin only)
+ * Nobody reviews their own request, whatever their role.
  * The resulting status is derived from (current status, reviewer's
  * relationship to the request) — the client only ever sends a `decision`.
  */
@@ -170,6 +207,9 @@ export async function reviewLeaveRequest(
   input: { decision: 'approve' | 'reject'; reviewNote?: string },
 ): Promise<InstanceType<typeof LeaveRequest>> {
   const leaveRequest = await getOrThrow(id);
+  if (leaveRequest.userId === reviewerId) {
+    throw new ForbiddenError('You cannot review your own leave request');
+  }
   const isPrivileged = role === 'hr' || role === 'admin';
 
   let stage: LeaveRequestReviewStage;
@@ -189,6 +229,8 @@ export async function reviewLeaveRequest(
 
   const resultingStatus: LeaveRequestStatus =
     input.decision === 'approve' ? (stage === 'manager' ? 'manager_approved' : 'approved') : 'rejected';
+
+  if (resultingStatus === 'approved') await assertWithinEntitlement(leaveRequest.userId, leaveRequest);
 
   leaveRequest.status = resultingStatus;
   leaveRequest.reviewedById = reviewerId;
@@ -314,7 +356,8 @@ export interface LeaveCalendarEntry {
   id: string;
   userId: string;
   user: { id: string; firstName: string; lastName: string; avatarFileId: string | null; departmentId: string | null };
-  type: LeaveRequestType;
+  /** null when the caller may only know that the person is away (a sick day is health data). */
+  type: LeaveRequestType | null;
   status: LeaveRequestStatus;
   startDate: string;
   endDate: string;
@@ -373,6 +416,8 @@ export async function getLeaveCalendar(
     ],
   });
 
+  const seesTypes = isPrivileged || (await getManagedDepartmentIds(callerId)).includes(departmentId);
+
   return requests.map((r) => {
     const requester = r.requester!;
     return {
@@ -385,7 +430,7 @@ export async function getLeaveCalendar(
         avatarFileId: requester.avatarFileId ?? null,
         departmentId: requester.departmentId ?? null,
       },
-      type: r.type,
+      type: seesTypes || r.userId === callerId ? r.type : null,
       status: r.status,
       startDate: r.startDate,
       endDate: r.endDate,

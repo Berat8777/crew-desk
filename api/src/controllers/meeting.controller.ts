@@ -13,7 +13,7 @@ export async function list(req: Request, res: Response): Promise<void> {
 }
 
 export async function getById(req: Request, res: Response): Promise<void> {
-  const meeting = await meetingService.getMeetingById((req.params.id as string));
+  const meeting = await meetingService.getMeetingById(req.user!.id, req.user!.role, (req.params.id as string));
   sendSuccess(res, meeting);
 }
 

@@ -25,7 +25,7 @@ export async function create(req: Request, res: Response): Promise<void> {
 }
 
 export async function update(req: Request, res: Response): Promise<void> {
-  const ticket = await ticketService.updateTicket((req.params.id as string), req.body);
+  const ticket = await ticketService.updateTicket(req.user!.id, req.user!.role, (req.params.id as string), req.body);
   sendSuccess(res, ticket);
 }
 

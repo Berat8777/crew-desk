@@ -10,7 +10,11 @@ import type { LeaveCalendarEntryDTO } from '../../../api/types';
 const props = defineProps<{ entry: LeaveCalendarEntryDTO }>();
 
 const statusMeta = computed(() => LEAVE_STATUS_META[props.entry.status]);
-const typeMeta = computed(() => LEAVE_TYPE_META[props.entry.type]);
+/** Colleagues don't get the type from the server (a sick day is nobody else's business). */
+const typeMeta = computed(() =>
+  props.entry.type ? LEAVE_TYPE_META[props.entry.type] : { label: 'Away', variant: 'default' as const },
+);
+const typeText = computed(() => (props.entry.type ? `${typeMeta.value.label} leave` : typeMeta.value.label));
 const name = computed(() => `${props.entry.user.firstName} ${props.entry.user.lastName}`);
 
 /**
@@ -31,7 +35,7 @@ const dateRangeLabel = computed(() =>
 );
 
 const tooltipText = computed(
-  () => `${name.value} · ${typeMeta.value.label} leave · ${dateRangeLabel.value} · ${statusMeta.value.label}`,
+  () => `${name.value} · ${typeText.value} · ${dateRangeLabel.value} · ${statusMeta.value.label}`,
 );
 </script>
 

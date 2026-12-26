@@ -15,7 +15,7 @@ export const listChannelsValidator = [
 
 export const createChannelValidator = [
   body('type').isIn(CHANNEL_TYPES),
-  body('name').optional({ nullable: true }).isString().trim(),
+  body('name').optional({ nullable: true }).isString().trim().isLength({ max: 255 }),
   body('departmentId').optional({ nullable: true }).isUUID(),
   body('memberIds').optional().isArray(),
   body('memberIds.*').optional().isUUID(),

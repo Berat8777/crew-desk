@@ -12,9 +12,6 @@ import { answerQuestion, type AiEmitFn } from './aiQuery.service';
 const MENTION_TOKEN_RE = new RegExp(`<@${AI_BOT_USER_ID}>`, 'i');
 const MENTION_PREFIX_RE = /^@ai\b/i;
 
-/** The bot's own DB role — only used for the `editMessage` permission check below, never for RBAC gating a real user. */
-const AI_BOT_ROLE: UserRole = 'employee';
-
 function safeBroadcast(fn: () => void): void {
   try {
     fn();
@@ -57,7 +54,7 @@ async function postBotMessage(channelId: string, body: string, replyToMessageId:
 
 /** Single update once generation completes/fails — never per streamed token (see aiQuery.service.ts for the token-by-token socket events instead). */
 async function updateBotMessage(messageId: string, body: string): Promise<void> {
-  const message = await messageService.editMessage(AI_BOT_USER_ID, AI_BOT_ROLE, messageId, body);
+  const message = await messageService.editMessage(AI_BOT_USER_ID, messageId, body);
   const dto = await messageService.toMessageDTO(message);
   const io = tryGetIo();
   if (io) safeBroadcast(() => broadcastMessageUpdated(io, dto));

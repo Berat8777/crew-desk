@@ -252,6 +252,11 @@ async function callRefreshEndpoint(refreshToken: string): Promise<TokenPair> {
   return json.data;
 }
 
+/** 401: the token is no good. 422: it isn't even a token. */
+function isSessionRejected(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 401 || err.status === 422);
+}
+
 async function performRefresh(): Promise<TokenPair> {
   if (!cached) {
     throw new ApiError(401, 'UNAUTHORIZED', 'No session to refresh');
@@ -261,17 +266,12 @@ async function performRefresh(): Promise<TokenPair> {
     setTokens(tokens);
     return tokens;
   } catch (err) {
-    // Only force-logout on an actual auth rejection (reuse-detected family
-    // revoke, expired refresh token, account no longer active — per
-    // CONTRACT.md §1.3, there's no recovering from these short of logging
-    // in again). A NETWORK_ERROR (status 0, callRefreshEndpoint's fetch
-    // itself failed) means the server was unreachable, not that the
-    // session is invalid — this is the common case on mobile (wifi/
-    // cellular switches triggering the socket's connect_error, which also
-    // calls refreshTokens()), and must NOT wipe a still-valid session.
-    if (!(err instanceof ApiError) || err.status !== 0) {
-      forceLogout('Your session has expired, please log in again');
-    }
+    // Only a real rejection (reuse-detected family revoke, expired refresh
+    // token, account no longer active) ends the session: per CONTRACT.md §1.3
+    // there is no recovering from those short of logging in again. A dropped
+    // connection (wifi/cellular switches make these common here), a 429 or a 5xx says nothing about the session, so it stays
+    // and the next request tries again.
+    if (isSessionRejected(err)) forceLogout('Your session has expired, please log in again');
     throw err;
   }
 }

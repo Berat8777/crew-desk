@@ -233,6 +233,11 @@ async function callRefreshEndpoint(refreshToken: string): Promise<TokenPair> {
   return json.data;
 }
 
+/** 401: the token is no good. 422: it isn't even a token. */
+function isSessionRejected(err: unknown): boolean {
+  return err instanceof ApiError && (err.status === 401 || err.status === 422);
+}
+
 async function performRefresh(): Promise<TokenPair> {
   const current = readStorage();
   if (!current) {
@@ -243,10 +248,12 @@ async function performRefresh(): Promise<TokenPair> {
     setTokens(tokens);
     return tokens;
   } catch (err) {
-    // Refresh ultimately failed (reuse-detected family revoke, expired
-    // refresh token, or the account no longer active) — per CONTRACT.md
-    // §1.3 there is no recovering from this short of logging in again.
-    forceLogout('Your session has expired, please log in again');
+    // Only a real rejection (reuse-detected family revoke, expired refresh
+    // token, account no longer active) ends the session: per CONTRACT.md §1.3
+    // there is no recovering from those short of logging in again. A dropped
+    // connection, a 429 or a 5xx says nothing about the session, so it stays
+    // and the next request tries again.
+    if (isSessionRejected(err)) forceLogout('Your session has expired, please log in again');
     throw err;
   }
 }

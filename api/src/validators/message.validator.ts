@@ -20,7 +20,7 @@ export const createMessageValidator = [
   // reconcile its optimistic row by tempId instead of guessing, same as the
   // socket path already does. Client-generated (crypto.randomUUID()), never
   // persisted — purely a broadcast-correlation passthrough.
-  body('tempId').optional({ nullable: true }).isString(),
+  body('tempId').optional({ nullable: true }).isString().isLength({ max: 100 }),
   validate,
 ];
 

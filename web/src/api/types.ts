@@ -348,7 +348,8 @@ export interface LeaveCalendarEntryDTO {
   id: string;
   userId: string;
   user: { id: string; firstName: string; lastName: string; avatarFileId: string | null; departmentId: string | null };
-  type: LeaveRequestType;
+  /** `null` unless it's the viewer's own leave or they manage/administer it — colleagues only see that someone is away. */
+  type: LeaveRequestType | null;
   status: LeaveRequestStatus;
   startDate: string;
   endDate: string;

@@ -50,6 +50,10 @@ const ownMembership = computed(
   () => members.value.find((m) => m.userId === authStore.user?.id) ?? null,
 );
 const canManageMembers = computed(() => canAddChannelMember(authStore.user, ownMembership.value));
+/** Nobody can be added to a DM: they would see everything written before they joined. */
+const canAddMembers = computed(
+  () => canManageMembers.value && channelsStore.getChannel(props.channelId)?.type !== 'dm',
+);
 
 async function ensureMembersAndUsers(): Promise<void> {
   loading.value = true;
@@ -246,7 +250,7 @@ function formatDate(iso: string): string {
               </li>
             </ul>
 
-            <div v-if="canManageMembers" class="channel-info-panel__add">
+            <div v-if="canAddMembers" class="channel-info-panel__add">
               <PhInput v-model="query" placeholder="Add a person by name or email…" />
               <PhSpinner v-if="searching" size="sm" />
               <ul v-else-if="searchResults.length" class="channel-info-panel__results">

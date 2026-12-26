@@ -22,6 +22,12 @@ export function parseDateOnly(dateStr: string): Date {
   return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
 }
 
+/** False for well-formed but impossible dates such as 2027-02-30, which Date.UTC would silently roll over. */
+export function isValidDateOnly(value: unknown): boolean {
+  if (typeof value !== 'string' || !DATE_ONLY_RE.test(value)) return false;
+  return parseDateOnly(value).toISOString().startsWith(value);
+}
+
 /** `a` compared to `b`: negative if a<b, 0 if equal, positive if a>b. Pure string compare works for 'YYYY-MM-DD'. */
 export function compareDateOnly(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;

@@ -5,6 +5,7 @@ import EmojiPicker from './EmojiPicker.vue';
 
 defineProps<{
   canEdit: boolean;
+  canDelete: boolean;
   allowThreadReply: boolean;
 }>();
 
@@ -48,7 +49,7 @@ function onSelectEmoji(emoji: string): void {
       </button>
     </PhTooltip>
 
-    <PhTooltip v-if="canEdit" text="Delete">
+    <PhTooltip v-if="canDelete" text="Delete">
       <button
         type="button"
         class="message-hover-actions__btn message-hover-actions__btn--danger"

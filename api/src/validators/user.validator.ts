@@ -1,5 +1,6 @@
 import { body, param, query } from 'express-validator';
 import { validate } from '../middleware/validate';
+import { isAcceptablePassword, PASSWORD_RULE } from '../utils/password';
 import { USER_ROLES, USER_STATUSES } from '../utils/constants';
 
 export const userIdParamValidator = [param('id').isUUID(), validate];
@@ -16,23 +17,23 @@ export const listUsersValidator = [
 ];
 
 export const updateOwnProfileValidator = [
-  body('firstName').optional().isString().trim().notEmpty(),
-  body('lastName').optional().isString().trim().notEmpty(),
+  body('firstName').optional().isString().trim().notEmpty().isLength({ max: 100 }),
+  body('lastName').optional().isString().trim().notEmpty().isLength({ max: 100 }),
   body('avatarFileId').optional({ nullable: true }).isUUID(),
   validate,
 ];
 
 export const changePasswordValidator = [
   body('currentPassword').isString().notEmpty(),
-  body('newPassword').isString().isLength({ min: 8 }).withMessage('newPassword must be at least 8 characters'),
+  body('newPassword').custom(isAcceptablePassword).withMessage(PASSWORD_RULE),
   validate,
 ];
 
 export const adminCreateUserValidator = [
   body('email').isEmail().normalizeEmail(),
-  body('password').isString().isLength({ min: 8 }),
-  body('firstName').isString().trim().notEmpty(),
-  body('lastName').isString().trim().notEmpty(),
+  body('password').custom(isAcceptablePassword).withMessage(PASSWORD_RULE),
+  body('firstName').isString().trim().notEmpty().isLength({ max: 100 }),
+  body('lastName').isString().trim().notEmpty().isLength({ max: 100 }),
   body('role').optional().isIn(USER_ROLES),
   body('departmentId').optional({ nullable: true }).isUUID(),
   validate,

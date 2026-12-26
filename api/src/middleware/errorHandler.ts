@@ -1,5 +1,10 @@
 import { NextFunction, Request, Response } from 'express';
-import { ValidationError as SequelizeValidationError, UniqueConstraintError } from 'sequelize';
+import {
+  DatabaseError,
+  ForeignKeyConstraintError,
+  UniqueConstraintError,
+  ValidationError as SequelizeValidationError,
+} from 'sequelize';
 import { MulterError } from 'multer';
 import { AppError } from '../utils/errors';
 import { sendError } from '../utils/response';
@@ -39,6 +44,20 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       'Validation failed',
       err.errors.map((e) => ({ field: e.path, message: e.message })),
     );
+    return;
+  }
+
+  if (err instanceof ForeignKeyConstraintError) {
+    logger.warn({ path: req.path, fields: err.fields }, 'reference to a missing row');
+    sendError(res, 400, 'BAD_REQUEST', 'The request refers to something that does not exist');
+    return;
+  }
+
+  // SQLSTATE class 22, "data exception": the value itself was unusable (too
+  // long, out of range, a NUL byte). Validators should catch these first.
+  if (err instanceof DatabaseError && /^22/.test((err.parent as { code?: string }).code ?? '')) {
+    logger.warn({ path: req.path, err }, 'value rejected by the database');
+    sendError(res, 400, 'BAD_REQUEST', 'The request contains an invalid value');
     return;
   }
 

@@ -1,7 +1,8 @@
 import { Op } from 'sequelize';
-import { Message, User, FileAttachment, File, MessageReaction, ChannelMember } from '../models';
-import { assertCanAccessFile, assertChannelMember, assertMessageEditable } from './authz.service';
-import { BadRequestError, NotFoundError } from '../utils/errors';
+import { Channel, Message, User, FileAttachment, File, MessageReaction, ChannelMember } from '../models';
+import { assertCanAccessFile, assertChannelMember, assertMessageDeletable, assertMessageEditable } from './authz.service';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
+import { MAX_MESSAGE_LENGTH } from '../utils/constants';
 import { logger } from '../utils/logger';
 import { paginate, PaginationParams } from './pagination.service';
 import type { PaginationMeta } from '../utils/response';
@@ -28,7 +29,7 @@ export interface MessageDTO {
   id: string;
   channelId: string;
   senderId: string;
-  sender: { id: string; firstName: string; lastName: string; avatarFileId: string | null } | null;
+  sender: { id: string; firstName: string; lastName: string; avatarFileId: string | null; isBot: boolean } | null;
   body: string | null;
   type: string;
   replyToMessageId: string | null;
@@ -41,7 +42,7 @@ export interface MessageDTO {
   updatedAt: string;
 }
 
-const SENDER_INCLUDE = { model: User, as: 'sender', attributes: ['id', 'firstName', 'lastName', 'avatarFileId'] };
+const SENDER_INCLUDE = { model: User, as: 'sender', attributes: ['id', 'firstName', 'lastName', 'avatarFileId', 'isBot'] };
 
 async function loadAttachments(messageId: string) {
   const attachments = await FileAttachment.findAll({
@@ -97,6 +98,7 @@ export async function toMessageDTO(message: InstanceType<typeof Message>, viewer
         firstName: senderAssociation.firstName,
         lastName: senderAssociation.lastName,
         avatarFileId: senderAssociation.avatarFileId ?? null,
+        isBot: senderAssociation.isBot,
       }
     : null;
   const [attachments, reactions, replyStats] = await Promise.all([
@@ -133,6 +135,12 @@ async function assertCanShareFiles(senderId: string, fileIds: string[]): Promise
   }
 }
 
+function assertMessageLength(body: string | null): void {
+  if (body && body.length > MAX_MESSAGE_LENGTH) {
+    throw new BadRequestError(`A message can be at most ${MAX_MESSAGE_LENGTH} characters`);
+  }
+}
+
 /**
  * Single entry point for message creation — called from both the REST
  * `POST /channels/:id/messages` handler and the `message:send` socket
@@ -148,8 +156,11 @@ export async function createMessage(input: {
   fileIds?: string[];
 }): Promise<InstanceType<typeof Message>> {
   await assertChannelMember(input.senderId, input.channelId);
+  const channel = await Channel.findByPk(input.channelId);
+  if (channel?.isArchived) throw new ForbiddenError('This channel is archived');
 
   const trimmedBody = input.body?.trim() || null;
+  assertMessageLength(trimmedBody);
   if (!trimmedBody && (!input.fileIds || input.fileIds.length === 0)) {
     throw new BadRequestError('Message must have a body or at least one attachment');
   }
@@ -313,13 +324,13 @@ export async function listChannelAttachments(
 
 export async function editMessage(
   userId: string,
-  role: UserRole,
   messageId: string,
   body: string,
 ): Promise<InstanceType<typeof Message>> {
   const message = await Message.findByPk(messageId, { include: [SENDER_INCLUDE] });
   if (!message) throw new NotFoundError('Message not found');
-  assertMessageEditable(message.senderId, userId, role);
+  assertMessageEditable(message.senderId, userId);
+  assertMessageLength(body.trim());
 
   message.body = body.trim();
   message.editedAt = new Date();
@@ -330,7 +341,7 @@ export async function editMessage(
 export async function deleteMessage(userId: string, role: UserRole, messageId: string): Promise<{ channelId: string }> {
   const message = await Message.findByPk(messageId);
   if (!message) throw new NotFoundError('Message not found');
-  assertMessageEditable(message.senderId, userId, role);
+  assertMessageDeletable(message.senderId, userId, role);
 
   const channelId = message.channelId;
   await message.destroy();

@@ -44,7 +44,8 @@ const requestedDays = computed(() => {
 });
 
 /**
- * Informational only — never blocks submit.
+ * Early feedback only — the server has the final say and rejects the request
+ * if the entitlement on record doesn't cover it.
  * `remainingDays` is `null` for non-annual types (they don't deduct against
  * entitlement, CONTRACT.md §3.8), so the warning only applies to `annual`.
  */

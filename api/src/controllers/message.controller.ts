@@ -82,7 +82,7 @@ export async function create(req: Request, res: Response): Promise<void> {
 }
 
 export async function update(req: Request, res: Response): Promise<void> {
-  const message = await messageService.editMessage(req.user!.id, req.user!.role, (req.params.messageId as string), req.body.body);
+  const message = await messageService.editMessage(req.user!.id, (req.params.messageId as string), req.body.body);
   const dto = await messageService.toMessageDTO(message, req.user!.id);
 
   const io = tryGetIo();

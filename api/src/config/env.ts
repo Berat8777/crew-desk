@@ -100,6 +100,7 @@ export const env = {
   rateLimit: {
     windowMs: optionalInt('RATE_LIMIT_WINDOW_MS', 60_000),
     max: optionalInt('RATE_LIMIT_MAX', 300),
+    uploadMax: optionalInt('UPLOAD_RATE_LIMIT_MAX', 30),
     authWindowMs: optionalInt('AUTH_RATE_LIMIT_WINDOW_MS', 60_000),
     authMax: optionalInt('AUTH_RATE_LIMIT_MAX', 10),
     authIpMax: optionalInt('AUTH_RATE_LIMIT_IP_MAX', 60),
@@ -118,6 +119,7 @@ export const env = {
   },
 
   maxUploadSizeMb: optionalInt('MAX_UPLOAD_SIZE_MB', 25),
+  userStorageQuotaMb: optionalInt('USER_STORAGE_QUOTA_MB', 1024),
   signedUrlExpirySeconds: optionalInt('SIGNED_URL_EXPIRY_SECONDS', 900),
 
   logLevel: optional('LOG_LEVEL', 'info'),

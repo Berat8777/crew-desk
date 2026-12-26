@@ -23,7 +23,7 @@ function mapError(err: unknown): string {
       case 'CONFLICT':
         return 'An account with that email already exists.';
       case 'VALIDATION_ERROR':
-        return 'Please check the fields below — password must be at least 8 characters.';
+        return 'Please check the fields below — password must be 8 to 72 characters.';
       case 'TOO_MANY_REQUESTS':
         return 'Too many attempts — please wait a moment and try again.';
       default:
@@ -80,7 +80,7 @@ async function onSubmit(): Promise<void> {
 
       <label class="register-form__field">
         <span>Password</span>
-        <PhInput v-model="password" type="password" placeholder="At least 8 characters" :invalid="!!errorMessage" />
+        <PhInput v-model="password" type="password" placeholder="8 to 72 characters" :invalid="!!errorMessage" />
       </label>
 
       <p v-if="errorMessage" class="register-form__error" role="alert">{{ errorMessage }}</p>

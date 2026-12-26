@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import { Ticket, User, Department } from '../models';
-import { assertCanCloseTicket, assertCanDeleteTicket } from './authz.service';
+import { assertCanCloseTicket, assertCanDeleteTicket, assertCanEditTicket } from './authz.service';
 import { BadRequestError, NotFoundError } from '../utils/errors';
 import { paginate, PaginationParams } from './pagination.service';
 import { createNotification } from './notification.service';
@@ -116,10 +116,13 @@ export async function updateTicketStatus(
 }
 
 export async function updateTicket(
+  userId: string,
+  role: UserRole,
   id: string,
   input: { title?: string; description?: string; priority?: TicketPriority; departmentId?: string | null },
 ): Promise<InstanceType<typeof Ticket>> {
   const ticket = await getOrThrow(id);
+  assertCanEditTicket(ticket, userId, role);
   if (input.title !== undefined) ticket.title = input.title.trim();
   if (input.description !== undefined) ticket.description = input.description;
   if (input.priority !== undefined) ticket.priority = input.priority;
@@ -130,7 +133,7 @@ export async function updateTicket(
   return loaded;
 }
 
-/** Deletion (soft-delete, `Ticket` is `paranoid`): ticket creator or global admin only, mirrors assertMessageEditable's sender-or-admin shape. */
+/** Deletion (soft-delete, `Ticket` is `paranoid`): ticket creator or global admin only, mirrors assertMessageDeletable. */
 export async function deleteTicket(userId: string, role: UserRole, id: string): Promise<void> {
   await assertCanDeleteTicket(id, userId, role);
   const ticket = await getOrThrow(id);

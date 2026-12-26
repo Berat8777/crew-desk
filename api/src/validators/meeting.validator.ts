@@ -15,11 +15,11 @@ export const listMeetingsValidator = [
 ];
 
 export const createMeetingValidator = [
-  body('title').isString().trim().notEmpty(),
-  body('description').optional({ nullable: true }).isString(),
+  body('title').isString().trim().notEmpty().isLength({ max: 255 }),
+  body('description').optional({ nullable: true }).isString().isLength({ max: 20_000 }),
   body('startTime').isISO8601(),
   body('endTime').isISO8601(),
-  body('location').optional({ nullable: true }).isString(),
+  body('location').optional({ nullable: true }).isString().isLength({ max: 512 }),
   body('channelId').optional({ nullable: true }).isUUID(),
   body('participantIds').optional().isArray(),
   body('participantIds.*').optional().isUUID(),

@@ -24,8 +24,8 @@ export const listTicketsValidator = [
 ];
 
 export const createTicketValidator = [
-  body('title').isString().trim().notEmpty(),
-  body('description').optional({ nullable: true }).isString(),
+  body('title').isString().trim().notEmpty().isLength({ max: 255 }),
+  body('description').optional({ nullable: true }).isString().isLength({ max: 20_000 }),
   body('priority').optional().isIn(TICKET_PRIORITIES),
   body('departmentId').optional({ nullable: true }).isUUID(),
   validate,
@@ -33,8 +33,8 @@ export const createTicketValidator = [
 
 export const updateTicketValidator = [
   param('id').isUUID(),
-  body('title').optional().isString().trim().notEmpty(),
-  body('description').optional({ nullable: true }).isString(),
+  body('title').optional().isString().trim().notEmpty().isLength({ max: 255 }),
+  body('description').optional({ nullable: true }).isString().isLength({ max: 20_000 }),
   body('priority').optional().isIn(TICKET_PRIORITIES),
   body('departmentId').optional({ nullable: true }).isUUID(),
   validate,

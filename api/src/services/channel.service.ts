@@ -5,7 +5,7 @@ import { assertChannelAdmin, assertChannelMember } from './authz.service';
 import { BadRequestError, ConflictError, NotFoundError } from '../utils/errors';
 import { paginate, PaginationParams } from './pagination.service';
 import { joinChannelRoom, leaveChannelRoom } from '../sockets/membership';
-import type { ChannelType } from '../utils/constants';
+import { AI_BOT_USER_ID, type ChannelType } from '../utils/constants';
 
 export interface ChannelListItemDTO extends Record<string, unknown> {
   unreadCount: number;
@@ -219,7 +219,11 @@ export async function addMember(
   channelId: string,
   targetUserId: string,
 ): Promise<InstanceType<typeof ChannelMember>> {
-  await getChannelOrThrow(channelId);
+  const channel = await getChannelOrThrow(channelId);
+  if (channel.type === 'dm') {
+    // The history was written for the people in it, not for whoever is added later.
+    throw new BadRequestError('People cannot be added to a direct message; start a new group DM instead');
+  }
   await assertChannelAdmin(actorId, actorRole as never, channelId);
   const existing = await ChannelMember.findOne({ where: { channelId, userId: targetUserId } });
   if (existing) throw new ConflictError('User is already a member of this channel');
@@ -269,6 +273,8 @@ export async function findExistingDmChannel(memberIds: string[]): Promise<Instan
   for (const candidate of candidates) {
     const memberIdsOfCandidate = (candidate.get('channelMembers') as InstanceType<typeof ChannelMember>[])
       .map((m) => m.userId)
+      // `@ai` joins a DM the first time it is mentioned; it is still the same conversation.
+      .filter((id) => id !== AI_BOT_USER_ID || sorted.includes(AI_BOT_USER_ID))
       .sort();
     if (
       memberIdsOfCandidate.length === sorted.length &&

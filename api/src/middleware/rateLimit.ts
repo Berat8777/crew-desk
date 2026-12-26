@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { sendError } from '../utils/response';
 import { consumeAiRateLimit } from '../services/ai/rateLimit';
@@ -47,6 +48,39 @@ export const authIpRateLimit = rateLimit({
   legacyHeaders: false,
   handler: (_req, res) => {
     sendError(res, 429, 'TOO_MANY_REQUESTS', 'Too many attempts, please try again later');
+  },
+});
+
+/**
+ * Token refresh, counted per session owner so that a whole office behind one
+ * IP doesn't share a single budget. The token isn't verified yet at this
+ * point: a forged one only fills its own bucket, and the general per-IP
+ * limiter still applies.
+ */
+export const refreshRateLimit = rateLimit({
+  windowMs: env.rateLimit.authWindowMs,
+  limit: env.rateLimit.authMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    const token: unknown = req.body?.refreshToken;
+    const subject = typeof token === 'string' ? jwt.decode(token)?.sub : undefined;
+    return `${ipKeyGenerator(req.ip ?? '')}:${typeof subject === 'string' ? subject : ''}`;
+  },
+  handler: (_req, res) => {
+    sendError(res, 429, 'TOO_MANY_REQUESTS', 'Too many attempts, please try again later');
+  },
+});
+
+/** Uploads are buffered in memory, so they get a tighter budget than other calls. */
+export const uploadRateLimit = rateLimit({
+  windowMs: env.rateLimit.windowMs,
+  limit: env.rateLimit.uploadMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user?.id ?? ipKeyGenerator(req.ip ?? ''),
+  handler: (_req, res) => {
+    sendError(res, 429, 'TOO_MANY_REQUESTS', 'Too many uploads, please slow down');
   },
 });
 

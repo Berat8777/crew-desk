@@ -49,8 +49,10 @@ const streamingText = computed(() => aiStore.streamingByMessageId[props.message.
 const editing = ref(false);
 const saving = ref(false);
 
-const canEdit = computed(
-  () => props.message.status === 'sent' && (props.message.senderId === props.currentUserId || props.currentUserRole === 'admin'),
+const canEdit = computed(() => props.message.status === 'sent' && props.message.senderId === props.currentUserId);
+/** Admins can remove a message but not rewrite it. */
+const canDelete = computed(
+  () => canEdit.value || (props.message.status === 'sent' && props.currentUserRole === 'admin'),
 );
 
 function isReactedByMe(emoji: string): boolean {
@@ -130,6 +132,7 @@ function describeError(err: unknown): string {
           v-if="message.status === 'sent'"
           class="message-item__hover-actions"
           :can-edit="canEdit"
+          :can-delete="canDelete"
           :allow-thread-reply="allowThreadReply"
           @react="onReact"
           @reply="emit('reply', message.id)"

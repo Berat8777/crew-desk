@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import path from 'path';
 import { File, FileAttachment } from '../models';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
 import { env } from '../config/env';
@@ -33,6 +34,24 @@ export function toFileDTO(file: InstanceType<typeof File>): FileDTO {
   };
 }
 
+/** Files that run when double-clicked. Chat is a common way to spread these, and none of them are needed here. */
+const BLOCKED_EXTENSIONS = new Set([
+  '.apk', '.appx', '.bat', '.cmd', '.com', '.cpl', '.dll', '.exe', '.hta', '.iso', '.jar', '.lnk',
+  '.msi', '.msix', '.pif', '.ps1', '.reg', '.scr', '.vbe', '.vbs', '.wsf',
+]);
+
+async function assertUploadAllowed(uploaderId: string, originalName: string, sizeBytes: number): Promise<void> {
+  // Windows drops trailing dots and spaces, so "setup.exe." is still a program.
+  const extension = path.extname(originalName.replace(/[. ]+$/, '')).toLowerCase();
+  if (BLOCKED_EXTENSIONS.has(extension)) {
+    throw new BadRequestError(`${extension} files can't be shared`);
+  }
+  const used = Number(await File.sum('sizeBytes', { where: { uploadedById: uploaderId } })) || 0;
+  if (used + sizeBytes > env.userStorageQuotaMb * 1024 * 1024) {
+    throw new BadRequestError(`Your storage quota of ${env.userStorageQuotaMb} MB is full`);
+  }
+}
+
 /**
  * Upload proxy flow (docs/architecture.md §5): multer hands us a memory buffer
  * -> magic-byte sniff -> MinIO putObject -> synchronous thumbnail for
@@ -48,6 +67,8 @@ export async function uploadFile(input: {
   if (!input.buffer || input.buffer.length === 0) {
     throw new BadRequestError('Uploaded file is empty');
   }
+
+  await assertUploadAllowed(input.uploaderId, input.originalName, input.buffer.length);
 
   const { fileTypeFromBuffer } = await import('file-type');
   const detected = await fileTypeFromBuffer(input.buffer);

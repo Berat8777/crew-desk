@@ -15,11 +15,12 @@ import type { ChannelMemberDTO, LeaveRequestDTO, TicketCommentDTO, TicketDTO, Us
  * inlined in `leaveRequest.service.ts::reviewLeaveRequest`):
  *   - `pending` stage: the requester's department manager, OR hr/admin.
  *   - `manager_approved` stage: hr/admin only.
+ *   - never one's own request, whatever the role.
  * "Department manager" is a relationship (`managedDepartmentIds`), not a
  * role — see CONTRACT.md §3.3.
  */
 export function canReviewLeave(user: UserDTO | null, leaveRequest: LeaveRequestDTO): boolean {
-  if (!user) return false;
+  if (!user || leaveRequest.userId === user.id) return false;
   if (user.role === 'hr' || user.role === 'admin') return true;
   if (leaveRequest.status !== 'pending') return false;
   const departmentId = leaveRequest.requester?.departmentId ?? null;
