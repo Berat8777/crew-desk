@@ -1,11 +1,11 @@
 import { Op, WhereOptions } from 'sequelize';
 import bcrypt from 'bcrypt';
-import { sequelize, User, Department, RefreshToken } from '../models';
+import { sequelize, User, Department, File, RefreshToken } from '../models';
 import { NotFoundError, ConflictError, BadRequestError, ForbiddenError } from '../utils/errors';
 import { env } from '../config/env';
 import { paginate, PaginationParams } from './pagination.service';
 import { getManagedDepartmentIds } from './authz.service';
-import { disconnectUser } from '../sockets/membership';
+import { disconnectUser, updateUserRole } from '../sockets/membership';
 import { issueTokenPair, type RequestMeta, type TokenPair } from './auth.service';
 import type { UserRole, UserStatus } from '../utils/constants';
 
@@ -18,6 +18,7 @@ export interface UserDTO {
   departmentId: string | null;
   status: UserStatus;
   avatarFileId: string | null;
+  isBot: boolean;
   lastSeenAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -36,6 +37,7 @@ export function toUserDTO(user: InstanceType<typeof User>, managedDepartmentIds:
     departmentId: json.departmentId ?? null,
     status: json.status,
     avatarFileId: json.avatarFileId ?? null,
+    isBot: json.isBot,
     lastSeenAt: json.lastSeenAt ? new Date(json.lastSeenAt).toISOString() : null,
     createdAt: new Date(json.createdAt).toISOString(),
     updatedAt: new Date(json.updatedAt).toISOString(),
@@ -80,7 +82,12 @@ export async function updateOwnProfile(
   const user = await getUserById(userId);
   if (input.firstName !== undefined) user.firstName = input.firstName;
   if (input.lastName !== undefined) user.lastName = input.lastName;
-  if (input.avatarFileId !== undefined) user.avatarFileId = input.avatarFileId;
+  if (input.avatarFileId !== undefined) {
+    if (input.avatarFileId && !(await File.count({ where: { id: input.avatarFileId, uploadedById: userId } }))) {
+      throw new BadRequestError('avatarFileId does not reference a file you uploaded');
+    }
+    user.avatarFileId = input.avatarFileId;
+  }
   await user.save();
   return user;
 }
@@ -144,6 +151,7 @@ export async function adminUpdateUser(
   if (input.departmentId !== undefined) user.departmentId = input.departmentId;
   await user.save();
   if (user.status !== 'active') disconnectUser(user.id);
+  else updateUserRole(user.id, user.role);
   return user;
 }
 

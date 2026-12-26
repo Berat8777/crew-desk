@@ -1,25 +1,20 @@
 import { Server } from 'socket.io';
 import { assertChannelMember } from '../../services/authz.service';
-import { ackError, ackSuccess } from '../ack';
+import { requireUuid } from '../../utils/uuid';
+import { ackSuccess } from '../ack';
+import { onEvent } from '../onEvent';
 import type { AppSocket } from '../index';
 
 export function registerChannelHandlers(_io: Server, socket: AppSocket): void {
-  socket.on('channel:join', async (payload: { channelId: string }, ack?: (res: unknown) => void) => {
-    try {
-      await assertChannelMember(socket.data.user.id, payload.channelId);
-      await socket.join(`channel:${payload.channelId}`);
-      ack?.(ackSuccess({ channelId: payload.channelId }));
-    } catch (err) {
-      ack?.(ackError(err));
-    }
+  onEvent(socket, 'channel:join', async (payload, ack) => {
+    const channelId = requireUuid(payload.channelId, 'channelId');
+    await assertChannelMember(socket.data.user.id, channelId);
+    await socket.join(`channel:${channelId}`);
+    ack(ackSuccess({ channelId }));
   });
 
-  socket.on('channel:leave', async (payload: { channelId: string }, ack?: (res: unknown) => void) => {
-    try {
-      await socket.leave(`channel:${payload.channelId}`);
-      ack?.(ackSuccess({ channelId: payload.channelId }));
-    } catch (err) {
-      ack?.(ackError(err));
-    }
+  onEvent(socket, 'channel:leave', async ({ channelId }, ack) => {
+    await socket.leave(`channel:${String(channelId)}`);
+    ack(ackSuccess({ channelId }));
   });
 }

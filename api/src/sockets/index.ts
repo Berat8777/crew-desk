@@ -2,12 +2,12 @@ import { Server as HttpServer } from 'http';
 import { DefaultEventsMap, Server, Socket } from 'socket.io';
 import { env } from '../config/env';
 import { logger } from '../utils/logger';
-import { verifyAccessToken } from '../services/token.service';
 import { UnauthorizedError } from '../utils/errors';
 import { registerChannelHandlers } from './handlers/channel.handler';
 import { registerMessageHandlers } from './handlers/message.handler';
 import { registerTypingHandlers } from './handlers/typing.handler';
 import { markUserOnline, markUserOffline } from './handlers/presence.handler';
+import { authenticateToken } from '../services/authz.service';
 import { ChannelMember } from '../models';
 import type { AuthenticatedUser } from '../types/express';
 
@@ -40,15 +40,14 @@ export function initSockets(httpServer: HttpServer): Server {
   });
   ioInstance = io;
 
-  // --- Auth middleware: every connection must present a valid access token. ---
-  io.use((socket, next) => {
+  // --- Auth middleware: a valid access token of an account that is still active. ---
+  io.use(async (socket, next) => {
     try {
-      const token = socket.handshake.auth?.token as string | undefined;
-      if (!token) {
+      const token: unknown = socket.handshake.auth?.token;
+      if (typeof token !== 'string') {
         throw new UnauthorizedError('Missing auth token');
       }
-      const payload = verifyAccessToken(token);
-      socket.data.user = { id: payload.sub, role: payload.role as AuthenticatedUser['role'], orgId: payload.orgId };
+      socket.data.user = await authenticateToken(token);
       next();
     } catch {
       next(new Error('unauthorized'));
@@ -56,7 +55,11 @@ export function initSockets(httpServer: HttpServer): Server {
   });
 
   io.on('connection', (socket) => {
-    void handleConnection(io, socket as AppSocket);
+    // Without the catch a database hiccup here would be an unhandled rejection, which ends the process.
+    handleConnection(io, socket as AppSocket).catch((err) => {
+      logger.error({ err, socketId: socket.id }, 'socket setup failed');
+      socket.disconnect(true);
+    });
   });
 
   return io;

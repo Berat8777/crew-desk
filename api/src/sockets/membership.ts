@@ -1,5 +1,6 @@
 import { getIo } from './index';
 import { logger } from '../utils/logger';
+import type { UserRole } from '../utils/constants';
 
 /**
  * Rooms are joined at connection time, so access that is granted or revoked
@@ -23,6 +24,15 @@ export function joinChannelRoom(userIds: string[], channelId: string): void {
 /** Stops a removed member from receiving the channel's events. */
 export function leaveChannelRoom(userId: string, channelId: string): void {
   withIo((io) => io.in(`user:${userId}`).socketsLeave(`channel:${channelId}`));
+}
+
+/** Applies a role change to connections that are already open. */
+export function updateUserRole(userId: string, role: UserRole): void {
+  withIo((io) => {
+    for (const socket of io.sockets.sockets.values()) {
+      if (socket.data.user?.id === userId) socket.data.user.role = role;
+    }
+  });
 }
 
 /** Drops every connection of a suspended or deleted user. */

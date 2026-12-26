@@ -9,8 +9,29 @@ import {
   User,
   Department,
 } from '../models';
-import { ForbiddenError, NotFoundError } from '../utils/errors';
+import { ForbiddenError, NotFoundError, UnauthorizedError } from '../utils/errors';
+import { verifyAccessToken } from './token.service';
 import type { AttachableType, UserRole } from '../utils/constants';
+import type { AuthenticatedUser } from '../types/express';
+
+/**
+ * Resolves an access token to the user it belongs to, for both REST and
+ * Socket.IO. Status and role are read from the database rather than from the
+ * token, so suspending, deleting or demoting someone takes effect at once
+ * instead of when their token expires.
+ */
+export async function authenticateToken(token: string): Promise<AuthenticatedUser> {
+  const payload = verifyAccessToken(token);
+  const user = await User.findByPk(payload.sub, { attributes: ['id', 'role', 'status'] });
+  if (!user || user.status !== 'active') {
+    throw new UnauthorizedError('Account is no longer active');
+  }
+  return { id: user.id, role: user.role, orgId: payload.orgId };
+}
+
+export async function isActiveUser(userId: string): Promise<boolean> {
+  return (await User.count({ where: { id: userId, status: 'active' } })) > 0;
+}
 
 /** Throws if the user is not a member of the channel. Returns the membership row otherwise. */
 export async function assertChannelMember(
@@ -33,9 +54,28 @@ export async function assertChannelAdmin(userId: string, role: UserRole, channel
   }
 }
 
-export function assertMessageEditable(senderId: string, userId: string, role: UserRole): void {
+/** Only the sender: an edit by anyone else would put words in their mouth. */
+export function assertMessageEditable(senderId: string, userId: string): void {
+  if (senderId === userId) return;
+  throw new ForbiddenError('Only the sender can edit this message');
+}
+
+export function assertMessageDeletable(senderId: string, userId: string, role: UserRole): void {
   if (senderId === userId || role === 'admin') return;
-  throw new ForbiddenError('Only the sender or an admin can edit/delete this message');
+  throw new ForbiddenError('Only the sender or an admin can delete this message');
+}
+
+/** Title, description, priority and department. Moving and assigning cards stays open to everyone on the board. */
+export function assertCanEditTicket(ticket: InstanceType<typeof Ticket>, userId: string, role: UserRole): void {
+  if (role === 'admin' || ticket.createdById === userId || ticket.assignedToId === userId) return;
+  throw new ForbiddenError('Only the creator, the assignee or an admin can edit this ticket');
+}
+
+/** Meetings are visible to the people invited to them and to admins. */
+export async function assertCanViewMeeting(meetingId: string, userId: string, role: UserRole): Promise<void> {
+  if (role === 'admin') return;
+  const participant = await MeetingParticipant.findOne({ where: { meetingId, userId } });
+  if (!participant) throw new ForbiddenError('You are not invited to this meeting');
 }
 
 /** Ticket close: assignee or global admin only. */
@@ -88,13 +128,13 @@ export async function assertCanViewLeaveBalance(callerId: string, role: UserRole
   throw new ForbiddenError('You do not have access to this leave balance');
 }
 
-/** Ticket comment edit/delete: author or global admin only (mirrors assertMessageEditable). */
+/** Ticket comment edit/delete: author or global admin only (mirrors assertMessageDeletable). */
 export function assertCanEditTicketComment(authorId: string, userId: string, role: UserRole): void {
   if (authorId === userId || role === 'admin') return;
   throw new ForbiddenError('Only the comment author or an admin can edit/delete this comment');
 }
 
-/** Ticket deletion: creator or global admin only (mirrors assertMessageEditable's sender-or-admin shape). */
+/** Ticket deletion: creator or global admin only (mirrors assertMessageDeletable). */
 export async function assertCanDeleteTicket(ticketId: string, userId: string, role: UserRole): Promise<void> {
   if (role === 'admin') return;
   const ticket = await Ticket.findByPk(ticketId);
