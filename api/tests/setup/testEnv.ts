@@ -26,10 +26,13 @@ process.env.DB_NAME = process.env.TEST_DB_NAME || 'crew_desk_test';
 process.env.RATE_LIMIT_MAX = '1000000';
 process.env.AUTH_RATE_LIMIT_MAX = '1000000';
 process.env.AUTH_RATE_LIMIT_IP_MAX = '1000000';
+process.env.UPLOAD_RATE_LIMIT_MAX = '1000000';
 
 // Small upload cap so the "reject oversized upload" test doesn't need to
 // push tens of megabytes through supertest to trip the limit.
 process.env.MAX_UPLOAD_SIZE_MB = '2';
+// Two uploads of the maximum size don't fit.
+process.env.USER_STORAGE_QUOTA_MB = '3';
 
 // Only ever used to sign URLs, never contacted: an unreachable host proves that
 // issuing a download link needs no round trip to the public endpoint.

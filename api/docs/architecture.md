@@ -73,7 +73,7 @@ TS tarafında model tanımı: `class User extends Model<InferAttributes<User>, I
   4. Aksi halde: mevcut kayıt revoke edilir, aynı `familyId` ile yeni kayıt oluşturulur, yeni access+refresh çifti dönülür.
 - **Saklama yeri**: Access + refresh token'lar **response body'de JSON** olarak dönülür (cookie değil).
 - **Middleware yapısı**:
-  - `middleware/authenticate.ts` — `Authorization` header'dan access token doğrular, `req.user = {id, role, orgId}` set eder.
+  - `middleware/authenticate.ts` — `Authorization` header'dan access token doğrular, kullanıcının durumunu ve rolünü veritabanından okur, `req.user = {id, role, orgId}` set eder.
   - `middleware/authorize.ts` — `authorize('admin','hr')` factory, kaba RBAC kontrol.
   - Kaynak-seviyeli yetkilendirme `services/authz.service.ts` içinde `assertChannelMember(userId, channelId)` gibi helper fonksiyonlar olarak.
 - **RBAC rolleri**: `employee | developer | sales | hr | admin`. Örnek matris: LeaveRequest onayı → sadece `hr`/`admin`; Ticket kapatma → atanan kişi veya `admin`; kanal yönetimi → kanal-seviyeli `channelRole=admin` veya global `admin`.

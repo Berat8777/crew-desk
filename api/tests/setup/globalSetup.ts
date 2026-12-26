@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { Client } from 'pg';
 import { execSync } from 'child_process';
+import { Client as MinioClient } from 'minio';
 import { DEMO_PASSWORD } from '../helpers/demoUsers';
 
 /**
@@ -45,10 +46,25 @@ export default async function globalSetup(): Promise<void> {
   run('npx --no-install sequelize-cli db:migrate', childEnv);
   run('npx --no-install sequelize-cli db:seed:all', childEnv);
 
+  await ensureTestBucket();
+
   // Propagate to the parent process so it's inherited by worker threads too.
   process.env.DB_NAME = TEST_DB_NAME;
 
   console.log(`[globalSetup] test database "${TEST_DB_NAME}" migrated + seeded`);
+}
+
+/** The API creates its bucket on startup, which the suite never goes through. */
+async function ensureTestBucket(): Promise<void> {
+  const minio = new MinioClient({
+    endPoint: requireEnv('MINIO_INTERNAL_ENDPOINT'),
+    port: Number(requireEnv('MINIO_INTERNAL_PORT')),
+    useSSL: process.env.MINIO_USE_SSL === 'true',
+    accessKey: requireEnv('MINIO_ACCESS_KEY'),
+    secretKey: requireEnv('MINIO_SECRET_KEY'),
+  });
+  const bucket = requireEnv('MINIO_BUCKET');
+  if (!(await minio.bucketExists(bucket))) await minio.makeBucket(bucket);
 }
 
 function run(command: string, env: NodeJS.ProcessEnv): void {

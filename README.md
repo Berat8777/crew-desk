@@ -2,6 +2,8 @@
 
 **English** | [Türkçe](README.tr.md)
 
+[![CI](https://github.com/Berat8777/crew-desk/actions/workflows/ci.yml/badge.svg)](https://github.com/Berat8777/crew-desk/actions/workflows/ci.yml)
+
 An internal workspace for a small company: team chat, a ticket board, leave
 approvals and an AI assistant that answers questions about the codebase. One
 API serves web, desktop and mobile clients. It is not
@@ -98,7 +100,7 @@ cd api
 npm test
 ```
 
-102 integration tests run against real Postgres and MinIO, in a separate database
+129 integration tests run against real Postgres and MinIO, in a separate database
 that is recreated on every run. They cover authentication, authorization,
 channels and messages, files, leave approvals, tickets, sockets and the
 security guards. The clients have type checks but no automated tests.
@@ -108,12 +110,13 @@ security guards. The clients have type checks but no automated tests.
 - Presence and rate limits are kept in memory, so only one API process can run.
 - There is no production bootstrap: the organization and the first admin come from the demo seed, which refuses to run in production.
 - Anyone who can reach the API can register as an `employee`. There is no invitation or email verification.
-- Every signed-in user can see all tickets and meetings.
-- An open socket is not closed when its access token expires; suspending or deleting a user does close it.
+- Every signed-in user can see all tickets, move them on the board and assign them. Editing is limited to the creator, the assignee and admins.
+- An open socket is not closed when its access token expires. Suspending or deleting a user closes it, and the account's status is checked again on every request, connection and message sent.
+- Annual leave is checked against the recorded entitlement, but there is no screen to set one yet: without a `leave_balances` row for the year, nothing is enforced.
 - Tokens are stored in `localStorage` on the web.
 - Mobile covers chat only, and remote push is not wired to the API.
 - The desktop installer has not been built or tested.
-- `npm audit` still reports issues in Electron and Expo build tools and in dependencies of `minio` and `sequelize` that have no compatible fix yet.
+- `npm audit` still reports issues in dependencies of `minio`, `sequelize-cli` and Expo that have no compatible fix yet.
 
 ## License
 

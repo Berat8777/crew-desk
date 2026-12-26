@@ -114,22 +114,26 @@ kodda **yok**).
 | Aksiyon | Kural |
 |---|---|
 | Kanal yönetimi (üye ekle/çıkar/arşivle) | `ChannelMember.channelRole=admin` OYA global `admin` |
-| Mesaj düzenle/sil | Sadece gönderen VEYA global `admin` |
+| Mesaj düzenle | Sadece gönderen (`admin` dahil kimse başkasının sözünü değiştiremez) |
+| Mesaj sil | Gönderen VEYA global `admin` |
+| Leave request review, her aşama | Kimse **kendi** talebini onaylayamaz/reddedemez (`hr`/`admin` dahil) |
 | Leave request review, `pending` aşaması | Departmanın `managerId`'si OYA `hr`/`admin` |
 | Leave request review, `manager_approved` aşaması | Sadece `hr`/`admin` |
 | Leave request iptal | Sahibi (sadece `pending`/`manager_approved`) VEYA `hr`/`admin` (`approved` dahil her terminal-olmayan durumda) |
 | Leave balance görüntüleme | Kendisi, `hr`/`admin`, veya hedef kullanıcının departman manager'ı |
 | Ticket kapatma (`status:closed`) | Sadece `assignedToId` VEYA global `admin` |
+| Ticket düzenleme (başlık, açıklama, öncelik, departman) | Oluşturan, `assignedToId` VEYA global `admin` |
 | Ticket silme | Oluşturan VEYA global `admin` |
 | Ticket comment düzenle/sil | Sadece yazan VEYA global `admin` |
-| Ticket görünürlüğü | **Kısıtlama yok** — herhangi bir authenticated kullanıcı tüm ticket'ları görebilir/listeleyebilir |
+| Ticket görünürlüğü | **Kısıtlama yok** — herhangi bir authenticated kullanıcı tüm ticket'ları görebilir, panoda taşıyabilir ve atayabilir |
+| Toplantı görüntüleme | Davetliler VEYA global `admin` |
 | Departman/kullanıcı yönetimi (create/update) | `admin` veya `hr` |
 | Kullanıcı silme (soft-delete) | Sadece `admin` |
 
 ### 1.5 Şifre kuralları
 
-bcrypt, `BCRYPT_ROUNDS` env (varsayılan 12). Min uzunluk: 8 karakter
-(register/change-password validator'ı). Login hatası "Invalid email or
+bcrypt, `BCRYPT_ROUNDS` env (varsayılan 12). Uzunluk: en az 8 karakter,
+en fazla 72 bayt (bcrypt gerisini okumaz; `utils/password.ts`). Login hatası "Invalid email or
 password" olarak döner — kullanıcı var mı yok mu ayrımı yapılmaz.
 
 ---
@@ -238,10 +242,10 @@ leave-request onay zincirinin 1. aşamasını çözmek için kullanılıyor (bkz
 | GET | `/channels/:channelId/members` | üye | |
 | POST | `/channels/:channelId/join` | herkes | Sadece `type:'public'` kanallar için — private/dm'e sadece admin ekleyebilir |
 | POST | `/channels/:channelId/leave` | üye | |
-| POST | `/channels/:channelId/members` | kanal-admin veya global-admin | body `{userId}` |
+| POST | `/channels/:channelId/members` | kanal-admin veya global-admin | body `{userId}`. `type:'dm'` kanala kimse eklenemez (`400`): geçmiş mesajlar o kişiler için yazıldı |
 | DELETE | `/channels/:channelId/members/:userId` | kanal-admin veya global-admin | |
 | GET | `/channels/:channelId/attachments` | üye | `?type=image\|file` (zorunlu) + offset pagination (§2.1). Kanaldaki mesajlara `FileAttachment` ile eklenmiş dosyaları döner, `File.mimeType`'a göre filtrelenir (`image/*` vs geri kalanı), en yeni önce. Channel-info panelinin Media/Files sekmeleri için — bkz `message.service.ts::listChannelAttachments` |
-| POST | `/channels/:channelId/archive` | kanal-admin veya global-admin | |
+| POST | `/channels/:channelId/archive` | kanal-admin veya global-admin | Arşivlenen kanala yeni mesaj yazılamaz (`403`) |
 
 **`GET /channels` DTO ek alanları** (sadece liste endpoint'inde, `GET /channels/:channelId`'de yok):
 - `unreadCount`: o kanalda, çağıranın `lastReadMessageId`'sinden sonra
@@ -268,12 +272,12 @@ pratikte düşük olasılıklı.
 | Method | Path | Auth | Not |
 |---|---|---|---|
 | GET | `/channels/:channelId/messages` | üye | Cursor pagination, bkz §2.2. **Sadece üst-seviye mesajlar** — `replyToMessageId IS NOT NULL` olan thread yanıtları bu listede yok, bkz "Threads" altında |
-| POST | `/channels/:channelId/messages` | üye | `{body?, replyToMessageId?, fileIds?, tempId?}`. `body` boşsa `fileIds` zorunlu. **Socket'e de broadcast eder** (`message:new`, `tempId` verildiyse broadcast payload'ına da eklenir — `message:send` socket yolundaki `tempId` ile aynı amaç: gönderenin kendi optimistic satırını `tempId` ile eşleştirebilmesi, iki istemcinin aynı kanalda eşzamanlı dosya ekli mesaj göndermesi durumunda bile belirsizlik olmadan) |
+| POST | `/channels/:channelId/messages` | üye | `{body?, replyToMessageId?, fileIds?, tempId?}`. `body` boşsa `fileIds` zorunlu, en fazla 20.000 karakter (`MAX_MESSAGE_LENGTH`). **Socket'e de broadcast eder** (`message:new`, `tempId` verildiyse broadcast payload'ına da eklenir — `message:send` socket yolundaki `tempId` ile aynı amaç: gönderenin kendi optimistic satırını `tempId` ile eşleştirebilmesi, iki istemcinin aynı kanalda eşzamanlı dosya ekli mesaj göndermesi durumunda bile belirsizlik olmadan) |
 | GET | `/messages/search` | herkes | `?q=<terim>&channelId=<opsiyonel>` + offset pagination (§2.1). Bkz "Search" altında |
 | GET | `/messages/:messageId/replies` | üye | Cursor pagination, bkz §2.2. `replyToMessageId = :messageId` olan mesajlar |
 | PUT | `/messages/:messageId/reactions` | üye | `{emoji}` — bkz "Reactions" altında |
 | DELETE | `/messages/:messageId/reactions` | üye | `{emoji}` (body veya query) — bkz "Reactions" altında |
-| PATCH | `/messages/:messageId` | gönderen veya admin | `{body}` |
+| PATCH | `/messages/:messageId` | gönderen | `{body}` |
 | DELETE | `/messages/:messageId` | gönderen veya admin | Soft delete |
 
 `createMessage()` REST ve `message:send` socket event'i tarafından **aynı**
@@ -329,7 +333,7 @@ tutulmasıyla karıştırılmamalı — arama farklı bir kullanım senaryosu).
 
 | Method | Path | Auth | Not |
 |---|---|---|---|
-| POST | `/files` | herkes | `multipart/form-data`, alan adı **`file`**. Opsiyonel `attachableType`+`attachableId` body alanları ile tek istekte attach de yapılabilir |
+| POST | `/files` | herkes | `multipart/form-data`, alan adı **`file`**. Opsiyonel `attachableType`+`attachableId` body alanları ile tek istekte attach de yapılabilir. Çalıştırılabilir dosyalar (`.exe`, `.bat`, `.ps1` vb.) ve kullanıcı kotasını (`USER_STORAGE_QUOTA_MB`) aşan yüklemeler `400` alır; kullanıcı başına `UPLOAD_RATE_LIMIT_MAX`/dk |
 | GET | `/files/:id` | yetkiliyse | `{url, expiresInSeconds, file}` — presigned GET URL. `?variant=thumbnail` verilirse (sadece resim dosyaları, 256×256 webp) orijinal yerine thumbnail nesnesine işaret eden presigned URL döner — thumbnail'i olmayan bir dosya için `variant=thumbnail` `400 BAD_REQUEST` döner |
 | POST | `/files/:id/attach` | yetkiliyse | `{attachableType, attachableId}` |
 | DELETE | `/files/:id` | uploader veya admin | MinIO + DB'den siler |
@@ -398,8 +402,9 @@ diğer tipler (`sick`/`unpaid`/`other`) izlenir/gösterilir ama entitlement'a
 karşı düşülmez, bu yüzden onlarda `remainingDays: null` döner. İş günü sayımı
 Pzt-Cum (tatil takvimi yok, kapsam dışı); yıl sınırını aşan talepler
 (`utils/dates.ts::splitBusinessDaysByYear`) gün sayısını dokunduğu her yıla
-böler. Talebi engelleyen bir 400 **yok** — bakiyeyi aşmak sadece client-side
-bir uyarı, sunucu tarafında reddedilmiyor.
+böler. O yıl için `leave_balances` satırı varsa kalan günü aşan `annual`
+talep hem oluşturulurken hem son onayda `400` alır. Satır yoksa hak bilinmiyor
+demektir, kontrol yapılmaz ve karar HR'a kalır.
 
 **Takım takvimi** — `GET /leave-calendar?from=&to=&departmentId=` (`/leave-requests` altında değil, **ayrı, üst-seviye bir endpoint** —
 `services/leaveRequest.service.ts::getLeaveCalendar()`, tam DTO'nun
@@ -407,7 +412,9 @@ filtrelenmiş hali değil, **yapısal olarak ayrı** bir redakte projeksiyon):
 ```json
 [{ "id": "...", "userId": "...", "user": {"id":"...","firstName":"...","lastName":"...","avatarFileId":null,"departmentId":"..."}, "type": "annual", "status": "approved", "startDate": "2027-04-01", "endDate": "2027-04-02" }]
 ```
-`reason` ve `reviewNote` **hiçbir zaman** dönmez. Sadece `pending`/
+`reason` ve `reviewNote` **hiçbir zaman** dönmez. `type` yalnızca kişinin
+kendisine, departman yöneticisine ve `hr`/`admin`'e döner; diğerleri `null`
+alır (hastalık izni sağlık verisidir) ve kişinin sadece yok olduğunu görür. Sadece `pending`/
 `manager_approved`/`approved` durumları dahil. Aralık en fazla ~92 gün,
 aşarsa `400 BAD_REQUEST`. `departmentId` verilmezse çağıranın kendi
 departmanı; `hr`/`admin` herhangi bir `departmentId` geçebilir, diğerleri
@@ -420,7 +427,7 @@ sadece kendi departmanlarını.
 | GET | `/tickets` | herkes — **görünürlük kısıtlaması yok**, `?status=&priority=&assignedToId=&departmentId=&q=` |
 | POST | `/tickets` | herkes — `{title, description?, priority?, departmentId?}`. Socket'e `ticket:created` broadcast eder |
 | GET | `/tickets/:id` | herkes |
-| PATCH | `/tickets/:id` | herkes (kısıtlama yok). Socket'e `ticket:updated` broadcast eder |
+| PATCH | `/tickets/:id` | oluşturan, atanan veya global `admin`. Socket'e `ticket:updated` broadcast eder |
 | DELETE | `/tickets/:id` | oluşturan veya global `admin` (soft-delete). Socket'e `ticket:deleted` broadcast eder |
 | POST | `/tickets/:id/assign` | herkes — `{assignedToId}`. Atanan kişiye `ticket_assigned` notification gider. Socket'e `ticket:updated` broadcast eder |
 | POST | `/tickets/:id/status` | herkes, ama `status:'closed'` sadece assignee/admin. Socket'e `ticket:updated` broadcast eder |
@@ -447,7 +454,7 @@ ile `assertMessageEditable`'ın aynısı şekilde uygulanıyor (yazan veya admin
 |---|---|---|
 | GET | `/meetings` | herkes → sadece davetli olduğu toplantılar; `?from=&to=` (ISO 8601) |
 | POST | `/meetings` | herkes — `{title, description?, startTime, endTime, location?, channelId?, participantIds?}`. Organizatör otomatik `accepted` katılımcı |
-| GET | `/meetings/:id` | herkes (kısıtlama yok) |
+| GET | `/meetings/:id` | davetli veya global `admin` |
 | POST | `/meetings/:id/respond` | davetli — `{rsvpStatus: invited\|accepted\|declined\|tentative}` |
 
 Davet edilenlere `meeting_invite` notification + socket `notification:new`.
@@ -550,13 +557,15 @@ const socket = io('http://<host>:3000', { auth: { token: accessToken } });
 
 - Sunucu `io.use()` middleware'inde `token.service.ts::verifyAccessToken()` ile
   doğrular; geçersiz/eksikse bağlantı reddedilir (`connect_error`).
-- Token yalnızca bağlantı kurulurken doğrulanır. Süresi dolmuş bir token ile
+- Token ve hesabın durumu bağlantı kurulurken doğrulanır; durum her `message:send`'de yeniden okunur. Süresi dolmuş bir token ile
   yeniden bağlanma reddedilir; client'lar bu durumda refresh token ile yeni
   access token alıp **yeniden bağlanmalı**.
 - **Bilinen kısıtlama**: kurulmuş bir bağlantı token süresi dolunca kapanmaz.
   Kullanıcı askıya alınır ya da silinirse sunucu bağlantılarını kapatır, kanaldan
-  çıkarılırsa ilgili odadan çıkarır; rol değişikliği ise ancak yeniden
-  bağlanınca geçerli olur.
+  çıkarılırsa ilgili odadan çıkarır; rol değişikliği açık bağlantılara da hemen
+  uygulanır.
+- Hatalı bir payload ya da fonksiyon olmayan bir ack sunucuyu etkilemez
+  (`sockets/onEvent.ts`); ack varsa `BAD_REQUEST` döner.
 - Bağlantıda otomatik katılınan odalar: `user:{userId}` + o an üye olunan
   **her** `channel:{channelId}`. Bağlıyken bir kanala eklenen kullanıcı kanalın
   odasına yeniden bağlanmadan alınır.
@@ -682,8 +691,9 @@ kendi makinelerini işaret eder).
 - API `helmet()` ile güvenlik header'ları ekliyor (CSP, HSTS, vs. — varsayılan
   ayarlar).
 - Rate limit: genel `/api/v1/*` → `RATE_LIMIT_MAX` istek / `RATE_LIMIT_WINDOW_MS`
-  (varsayılan 300/dk); `/auth/login`,`/auth/register`,`/auth/refresh` →
-  `AUTH_RATE_LIMIT_MAX` (varsayılan 10/dk), IP+email bileşik anahtarla. Login ve register
+  (varsayılan 300/dk); `/auth/login`,`/auth/register` →
+  `AUTH_RATE_LIMIT_MAX` (varsayılan 10/dk), IP+email bileşik anahtarla; `/auth/refresh`
+  aynı limitle IP+kullanıcı bazında. Login ve register
   ayrıca IP başına `AUTH_RATE_LIMIT_IP_MAX` (varsayılan 60/dk) ile sınırlıdır.
   `X-Forwarded-For` yalnızca `TRUST_PROXY_HOPS` > 0 ise dikkate alınır.
   `/health` rate-limitsiz.
