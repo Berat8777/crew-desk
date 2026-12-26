@@ -36,6 +36,13 @@
   },
   "private": true,
   "overrides": {
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "tar@7": "^8.0.2",
+    "postcss@8": "^8.5.23",
+    "minimatch@9": "^11.0.8",
+    "minimatch@10": "^11.0.8",
+    "expo-router": {
+      "semver": "^7.8.6"
+    }
   }
 }

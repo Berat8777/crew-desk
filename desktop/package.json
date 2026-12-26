@@ -52,5 +52,13 @@
       "icon": "assets/icon.png"
     },
     "asar": true
+  },
+  "overrides": {
+    "tar@7": "^8.0.2",
+    "minimatch@9": "^11.0.8",
+    "minimatch@10": "^11.0.8",
+    "app-builder-lib": {
+      "semver": "^7.8.6"
+    }
   }
 }
