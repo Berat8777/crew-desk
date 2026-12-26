@@ -21,7 +21,10 @@ services:
       - postgres_data:/var/lib/postgresql/data
 
   minio:
-    image: minio/minio
+    # MinIO no longer publishes its own images. Chainguard builds the same server from source.
+    image: cgr.dev/chainguard/minio:latest
+    # The image runs as another user by default, which cannot write to volumes made by the old one.
+    user: root
     container_name: crewdesk_minio
     restart: always
     environment:
