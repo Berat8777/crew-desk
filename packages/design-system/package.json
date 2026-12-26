@@ -23,7 +23,7 @@
     "lucide-vue-next": "^1.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.7.3",
+    "typescript": "^7.1.2",
     "vue": "^3.5.41",
     "vue-tsc": "^3.3.10"
   }
